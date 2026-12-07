@@ -189,4 +189,224 @@ unlink(
     recursive = TRUE
 )
 
-cat("\nAll simulation figure tests passed.\n")
+cat("\nAll ENR figure tests passed.\n")
+
+# -----------------------------------------------------------------------------
+# 6. Load production LAP rejection frequencies
+# -----------------------------------------------------------------------------
+
+meta_lap <- load_simulation_metadata(
+    "output/rds/lap",
+    complete = FALSE
+)
+
+cv_lap <- load_critical_values(
+    meta = meta_lap
+)
+
+rf_lap <- load_rejection_frequencies(
+    meta = meta_lap,
+    cv = list(
+        lap_null = cv_lap
+    )
+)
+
+stopifnot(
+    nrow(rf_lap) == 11808L
+)
+
+
+# -----------------------------------------------------------------------------
+# 7. Verify LAP figure data
+# -----------------------------------------------------------------------------
+
+for (figure in c("xnum", "rho2")) {
+
+    objt <- prepare_lap_figure(
+        freq = rf_lap,
+        figure = figure
+    )
+
+    stopifnot(
+        identical(
+            objt$x,
+            seq(0, 100, 2.5)
+        ),
+        length(objt$values) == 4L,
+        nrow(objt$curves) == 8L,
+        identical(
+            sort(unique(objt$curves$bfrc)),
+            c(0.02, 0.1, 0.5, 1)
+        )
+    )
+
+    if (figure == "xnum") {
+
+        stopifnot(
+            identical(
+                sort(unique(objt$curves$xnum)),
+                c(1L, 4L)
+            ),
+            all(objt$curves$rho2 == 0)
+        )
+
+    } else {
+
+        stopifnot(
+            all(objt$curves$xnum == 2L),
+            identical(
+                sort(unique(objt$curves$rho2)),
+                c(0, 0.9)
+            )
+        )
+    }
+
+    for (j in seq_len(4L)) {
+
+        spec <- objt$panels[j, ]
+
+        stopifnot(
+            identical(
+                dim(objt$values[[j]]),
+                c(41L, 8L)
+            ),
+            all(objt$values[[j]] >= 0),
+            all(objt$values[[j]] <= spec$ymax)
+        )
+
+        for (k in seq_len(8L)) {
+
+            ref <- rf_lap[
+                rf_lap$calibration == "lap_null" &
+                    rf_lap$xnum == objt$curves$xnum[k] &
+                    rf_lap$dnum == 2L &
+                    rf_lap$rho2 == objt$curves$rho2[k] &
+                    rf_lap$type == "modified" &
+                    rf_lap$stat == spec$stat &
+                    rf_lap$krnl == spec$krnl &
+                    rf_lap$bfrc == objt$curves$bfrc[k],
+                ,
+                drop = FALSE
+            ]
+
+            ref <- ref[
+                order(ref$cval),
+                ,
+                drop = FALSE
+            ]
+
+            stopifnot(
+                nrow(ref) == 41L,
+                identical(
+                    ref$cval,
+                    objt$x
+                ),
+                identical(
+                    ref$rf_05,
+                    objt$values[[j]][, k]
+                )
+            )
+        }
+    }
+
+    cat(
+        "LAP figure data verified:",
+        figure,
+        "\n"
+    )
+}
+
+
+# -----------------------------------------------------------------------------
+# 8. Verify LAP null rejection frequencies
+# -----------------------------------------------------------------------------
+
+prob <- 0.05
+
+size <- meta_lap$config$simulation$size
+
+qref <- (floor(size * prob) - 1) / size
+
+for (figure in c("xnum", "rho2")) {
+
+    objt <- prepare_lap_figure(
+        freq = rf_lap,
+        figure = figure
+    )
+
+    indx <- which(
+        objt$curves$rho2 == 0
+    )
+
+    for (j in seq_len(4L)) {
+
+        stopifnot(
+            all(
+                objt$values[[j]][1L, indx] == qref
+            )
+        )
+    }
+}
+
+cat("LAP null rejection frequencies verified.\n")
+
+
+# -----------------------------------------------------------------------------
+# 9. Verify invariance to row ordering
+# -----------------------------------------------------------------------------
+
+set.seed(42L)
+
+temp <- rf_lap[
+    sample(seq_len(nrow(rf_lap))),
+    ,
+    drop = FALSE
+]
+
+for (figure in c("xnum", "rho2")) {
+
+    stopifnot(
+        identical(
+            prepare_lap_figure(rf_lap, figure),
+            prepare_lap_figure(temp, figure)
+        )
+    )
+}
+
+cat("LAP row ordering tests passed.\n")
+
+
+# -----------------------------------------------------------------------------
+# 10. Verify LAP figure generation
+# -----------------------------------------------------------------------------
+
+odir <- tempfile(
+    pattern = "simulation_figures_test_"
+)
+
+files <- generate_lap_figures(
+    freq = rf_lap,
+    output_dir = odir,
+    verbose = FALSE
+)
+
+stopifnot(
+    length(files) == 2L,
+    !anyDuplicated(files),
+    all(file.exists(files)),
+    all(file.info(files)$size > 0)
+)
+
+cat("LAP figure generation tests passed.\n")
+
+
+# -----------------------------------------------------------------------------
+# 11. Clean up
+# -----------------------------------------------------------------------------
+
+unlink(
+    odir,
+    recursive = TRUE
+)
+
+cat("\nAll LAP figure tests passed.\n")

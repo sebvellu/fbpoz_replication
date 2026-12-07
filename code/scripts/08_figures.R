@@ -50,3 +50,41 @@ stopifnot(
 )
 
 cat("\nENR figures generated successfully.\n")
+
+
+# -----------------------------------------------------------------------------
+# 3. Load aggregated LAP results
+# -----------------------------------------------------------------------------
+
+meta_lap <- load_simulation_metadata(
+    "output/rds/lap",
+    complete = FALSE
+)
+
+cv_lap <- load_critical_values(
+    meta = meta_lap
+)
+
+rf_lap <- load_rejection_frequencies(
+    meta = meta_lap,
+    cv = list(
+        lap_null = cv_lap
+    )
+)
+
+
+# -----------------------------------------------------------------------------
+# 4. Generate LAP figures
+# -----------------------------------------------------------------------------
+
+files <- generate_lap_figures(
+    freq = rf_lap
+)
+
+stopifnot(
+    length(files) == 2L,
+    all(file.exists(files)),
+    all(file.info(files)$size > 0)
+)
+
+cat("\nLAP figures generated successfully.\n")

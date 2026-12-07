@@ -484,3 +484,404 @@ generate_enr_figures <- function(
 
     invisible(files)
 }
+
+# -----------------------------------------------------------------------------
+# 8. LAP panel specifications
+# -----------------------------------------------------------------------------
+
+lap_panel_specifications <- function() {
+
+    data.frame(
+        stat = c("zcfm", "ztsm", "zcfm", "ztsm"),
+        krnl = c("ba", "ba", "qs", "qs"),
+        ymax = rep(1, 4L),
+        stringsAsFactors = FALSE
+    )
+}
+
+
+# -----------------------------------------------------------------------------
+# 9. Construct LAP figure data
+# -----------------------------------------------------------------------------
+
+prepare_lap_figure <- function(
+    freq,
+    figure = c("xnum", "rho2"),
+    prob = "rf_05"
+) {
+
+    figure <- match.arg(figure)
+
+    spec <- lap_panel_specifications()
+
+    cval <- seq(0, 100, 2.5)
+
+    bfrc <- c(0.02, 0.1, 0.5, 1)
+
+    if (figure == "xnum") {
+
+        curves <- expand.grid(
+            bfrc = bfrc,
+            xnum = c(1L, 4L),
+            rho2 = 0,
+            KEEP.OUT.ATTRS = FALSE
+        )
+
+    } else {
+
+        curves <- expand.grid(
+            bfrc = bfrc,
+            xnum = 2L,
+            rho2 = c(0, 0.9),
+            KEEP.OUT.ATTRS = FALSE
+        )
+    }
+
+    res <- vector(
+        "list",
+        nrow(spec)
+    )
+
+    for (j in seq_len(nrow(spec))) {
+
+        vals <- matrix(
+            NA_real_,
+            nrow = length(cval),
+            ncol = nrow(curves)
+        )
+
+        for (k in seq_len(nrow(curves))) {
+
+            vals[, k] <- rejection_frequency_curve(
+                freq = freq,
+                xvar = "cval",
+                xvec = cval,
+                prob = prob,
+                calibration = "lap_null",
+                xnum = curves$xnum[k],
+                dnum = 2L,
+                rho2 = curves$rho2[k],
+                type = "modified",
+                stat = spec$stat[j],
+                krnl = spec$krnl[j],
+                bfrc = curves$bfrc[k]
+            )
+        }
+
+        colnames(vals) <- paste(
+            curves$bfrc,
+            curves$xnum,
+            curves$rho2,
+            sep = "_"
+        )
+
+        res[[j]] <- vals
+    }
+
+    return(list(
+        figure = figure,
+        prob = prob,
+        x = cval,
+        panels = spec,
+        curves = curves,
+        values = res
+    ))
+}
+
+
+# -----------------------------------------------------------------------------
+# 10. LAP panel titles
+# -----------------------------------------------------------------------------
+
+lap_panel_title <- function(spec) {
+
+    stat <- switch(
+        spec$stat,
+        zcfm = quote(Z[alpha]^m),
+        ztsm = quote(Z[t]^m)
+    )
+
+    krnl <- switch(
+        spec$krnl,
+        ba = "Ba",
+        qs = "QS"
+    )
+
+    return(
+        substitute(
+            paste(s, ", ", k),
+            list(
+                s = stat,
+                k = krnl
+            )
+        )
+    )
+}
+
+
+# -----------------------------------------------------------------------------
+# 11. LAP legend labels
+# -----------------------------------------------------------------------------
+
+lap_legend_labels <- function(objt) {
+
+    curves <- objt$curves
+
+    res <- vector(
+        "list",
+        nrow(curves)
+    )
+
+    for (k in seq_len(nrow(curves))) {
+
+        if (objt$figure == "xnum") {
+
+            res[[k]] <- substitute(
+                paste(b == bb, ", ", n == nn),
+                list(
+                    bb = curves$bfrc[k],
+                    nn = curves$xnum[k]
+                )
+            )
+
+        } else {
+
+            res[[k]] <- substitute(
+                paste(b == bb, ", ", rho^2 == rr),
+                list(
+                    bb = curves$bfrc[k],
+                    rr = curves$rho2[k]
+                )
+            )
+        }
+    }
+
+    return(as.expression(res))
+}
+
+
+# -----------------------------------------------------------------------------
+# 12. LAP figure filenames
+# -----------------------------------------------------------------------------
+
+lap_figure_filename <- function(
+    figure = c("xnum", "rho2"),
+    output_dir = "output/figures"
+) {
+
+    figure <- match.arg(figure)
+
+    name <- switch(
+        figure,
+        xnum = "lap_slct_bx_4x4_col_r0_d2.pdf",
+        rho2 = "lap_slct_br_4x4_col_x2_d2.pdf"
+    )
+
+    return(
+        file.path(output_dir, name)
+    )
+}
+
+
+# -----------------------------------------------------------------------------
+# 13. Render a LAP figure
+# -----------------------------------------------------------------------------
+
+plot_lap_figure <- function(
+    objt,
+    file,
+    width = 7,
+    height = 4.2,
+    lwd = 1.5,
+    pcex = 0.5
+) {
+
+    stopifnot(
+        length(objt$values) == 4L,
+        nrow(objt$panels) == 4L,
+        nrow(objt$curves) == 8L
+    )
+
+    odir <- dirname(file)
+
+    if (!dir.exists(odir)) {
+
+        dir.create(
+            odir,
+            recursive = TRUE
+        )
+    }
+
+    grDevices::pdf(
+        file = file,
+        width = width,
+        height = height,
+        family = "Helvetica",
+        useDingbats = FALSE
+    )
+
+    on.exit(
+        grDevices::dev.off(),
+        add = TRUE
+    )
+
+    graphics::layout(
+        mat = matrix(
+            c(1, 2, 3, 4, 5, 5),
+            nrow = 3L,
+            byrow = TRUE
+        ),
+        heights = c(1, 1, 0.3)
+    )
+
+    graphics::par(
+        mar = c(3.2, 2.8, 1.5, 1.0),
+        mgp = c(1.9, 0.65, 0),
+        xaxs = "i",
+        yaxs = "i",
+        las = 1,
+        cex = 1,
+        cex.main = 1,
+        font.main = 1
+    )
+
+    lty <- rep(
+        1:4,
+        times = 2L
+    )
+
+    pch <- rep(
+        c(NA_integer_, 1L),
+        each = 4L
+    )
+
+    indx <- which(
+        objt$x %% 10 == 0
+    )
+
+    for (j in seq_len(4L)) {
+
+        vals <- objt$values[[j]]
+
+        spec <- objt$panels[j, ]
+
+        graphics::plot(
+            x = objt$x,
+            y = vals[, 1L],
+            type = "n",
+            xlim = c(0, 100),
+            ylim = c(0, spec$ymax),
+            xlab = expression(c),
+            ylab = "",
+            main = lap_panel_title(spec)
+        )
+
+        graphics::abline(
+            h = unname(
+                rejection_frequency_probs()[objt$prob]
+            ),
+            col = "gray60",
+            lty = 3,
+            lwd = 0.8
+        )
+
+        for (k in seq_len(8L)) {
+
+            graphics::lines(
+                objt$x,
+                vals[, k],
+                col = "black",
+                lty = lty[k],
+                lwd = lwd
+            )
+
+            if (!is.na(pch[k])) {
+
+                graphics::points(
+                    objt$x[indx],
+                    vals[indx, k],
+                    col = "black",
+                    pch = pch[k],
+                    cex = pcex,
+                    lwd = lwd
+                )
+            }
+        }
+    }
+
+    graphics::par(
+        mar = rep(0, 4L)
+    )
+
+    graphics::plot.new()
+
+    lord <- c(1L, 5L, 2L, 6L, 3L, 7L, 4L, 8L)
+
+    graphics::legend(
+        "center",
+        legend = lap_legend_labels(objt)[lord],
+        col = rep("black", 8L),
+        lty = lty[lord],
+        pch = pch[lord],
+        lwd = lwd,
+        pt.cex = pcex,
+        ncol = 4L,
+        horiz = FALSE,
+        bty = "n",
+        cex = 0.85
+    )
+
+    invisible(file)
+}
+
+
+# -----------------------------------------------------------------------------
+# 14. Generate LAP figures
+# -----------------------------------------------------------------------------
+
+generate_lap_figures <- function(
+    freq,
+    output_dir = "output/figures",
+    verbose = TRUE
+) {
+
+    figures <- c("xnum", "rho2")
+
+    files <- character(
+        length(figures)
+    )
+
+    for (j in seq_along(figures)) {
+
+        objt <- prepare_lap_figure(
+            freq = freq,
+            figure = figures[j]
+        )
+
+        files[j] <- lap_figure_filename(
+            figure = figures[j],
+            output_dir = output_dir
+        )
+
+        plot_lap_figure(
+            objt = objt,
+            file = files[j]
+        )
+
+        if (verbose) {
+
+            cat(
+                "Figure generated:",
+                files[j],
+                "\n"
+            )
+        }
+    }
+
+    stopifnot(
+        all(file.exists(files)),
+        all(file.info(files)$size > 0)
+    )
+
+    invisible(files)
+}
