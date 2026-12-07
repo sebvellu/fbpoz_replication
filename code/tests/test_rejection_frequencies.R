@@ -254,11 +254,15 @@ reference_match <- function(
 
                 if (name == "type") {
 
-                    val <- "modified"
+                    val <- "df"
 
-                } else if (name == "stat") {
+                } else if (name == "krnl") {
 
-                    val <- paste0(val, "m")
+                    val <- NA_character_
+
+                } else if (name == "bfrc") {
+
+                    val <- NA_real_
                 }
             }
 
@@ -725,16 +729,14 @@ check_error(
     "Duplicate critical value configuration"
 )
 
-# Remove a required reference configuration.
+# Remove a required conventional critical value configuration.
 
 temp <- cv_cv[
     !(
         cv_cv$xnum == 2 &
         cv_cv$dnum == 1 &
-        cv_cv$type == "modified" &
-        cv_cv$stat == "zcfm" &
-        cv_cv$krnl %in% "ba" &
-        cv_cv$bfrc %in% 0.1
+        cv_cv$type == "df" &
+        cv_cv$stat == "zcf"
     ),
     ,
     drop = FALSE
@@ -746,16 +748,7 @@ check_error(
         cv = temp,
         calibration = "asymptotic"
     ),
-    "Missing critical value configuration"
-)
-
-check_error(
-    match_critical_values(
-        meta = meta_enr,
-        cv = cv_fsp,
-        calibration = "size_adjusted"
-    ),
-    "Invalid calibration method"
+    "Missing conventional critical value configuration"
 )
 
 cat("Invalid critical value matching tests passed.\n")

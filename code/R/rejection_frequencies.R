@@ -153,9 +153,11 @@ match_critical_values <- function(
             all(ref$rho2 == 0)
         )
 
-        # The original and modified fixed-b statistics
-        # share the corresponding null limiting
-        # distributions.
+        # The original statistics are calibrated using
+        # conventional asymptotic critical values.
+        #
+        # The modified statistics are calibrated using
+        # the corresponding fixed-b critical values.
         #
         # DF statistics, if present, remain unchanged.
 
@@ -172,12 +174,11 @@ match_critical_values <- function(
                 )
             )
 
-            grid$type[indx] <- "modified"
+            grid$type[indx] <- "df"
 
-            grid$stat[indx] <- paste0(
-                grid$stat[indx],
-                "m"
-            )
+            grid$krnl[indx] <- NA_character_
+
+            grid$bfrc[indx] <- NA_real_
         }
 
     # -------------------------------------------------------------------------
@@ -683,7 +684,7 @@ save_rejection_frequencies <- function(
 
     res <- list(
 
-        version = 1L,
+        version = 2L,
 
         simulation = meta$config$simulation$name,
 
@@ -742,7 +743,7 @@ load_rejection_frequencies <- function(
 
     stopifnot(
         is.list(objt),
-        identical(objt$version, 1L),
+        identical(objt$version, 2L),
         identical(
             objt$simulation,
             meta$config$simulation$name
