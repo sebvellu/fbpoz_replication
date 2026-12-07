@@ -16,7 +16,9 @@
 # Returns:
 #   Numeric vector of OLS residuals.
 
-po_residuals <- function(yvls, xvls = NULL, dvls = NULL) {
+po_residuals <- function(
+    yvls, xvls = NULL, dvls = NULL
+) {
 
     stopifnot(
         is.numeric(yvls),
@@ -49,9 +51,8 @@ po_residuals <- function(yvls, xvls = NULL, dvls = NULL) {
         )
     }
 
-    # No deterministic or integrated regressors.
-
     if (is.null(dvls) && is.null(xvls)) {
+
         return(yvls)
     }
 
@@ -62,24 +63,57 @@ po_residuals <- function(yvls, xvls = NULL, dvls = NULL) {
         qrd <- qr(dvls)
 
         if (qrd$rank < ncol(dvls)) {
-            stop("Deterministic regressors are rank deficient.")
+
+            stop(
+                "Deterministic regressors are rank deficient."
+            )
         }
 
         yvls <- qr.resid(qrd, yvls)
 
         if (!is.null(xvls) && ncol(xvls) > 0L) {
+
+            # Column norms before detrending.
+
+            nrmo <- sqrt(colSums(xvls^2))
+
+            # Remove deterministic components.
+
             xvls <- qr.resid(qrd, xvls)
+
+            # Column norms after detrending.
+
+            nrmd <- sqrt(colSums(xvls^2))
+
+            # Detect integrated regressors numerically
+            # contained in the deterministic span.
+
+            if (any(nrmd <= 1e-7 * nrmo)) {
+
+                stop(
+                    paste0(
+                        "Integrated regressors are numerically ",
+                        "contained in the deterministic span."
+                    )
+                )
+            }
         }
     }
 
-    # Remove integrated regressors.
+    # Remove integrated regressor components.
 
     if (!is.null(xvls) && ncol(xvls) > 0L) {
 
         qrx <- qr(xvls)
 
         if (qrx$rank < ncol(xvls)) {
-            stop("Detrended integrated regressors are rank deficient.")
+
+            stop(
+                paste0(
+                    "Detrended integrated regressors ",
+                    "are rank deficient."
+                )
+            )
         }
 
         yvls <- qr.resid(qrx, yvls)

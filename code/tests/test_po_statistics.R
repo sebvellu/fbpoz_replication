@@ -767,6 +767,17 @@ check_error(
     "Invalid statistic type"
 )
 
+# Test rank deficiency due to an integrated regressor in the deterministic span.
+
+check_error(
+    po_residuals(
+        yvls = seq_len(100L),
+        xvls = matrix(1, 100L, 1L),
+        dvls = matrix(1, 100L, 1L)
+    ),
+    "Integrated regressor in deterministic span"
+)
+
 cat("Invalid input tests passed.\n")
 
 
