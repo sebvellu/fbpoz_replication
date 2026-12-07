@@ -1,0 +1,163 @@
+\documentclass[11pt,a4paper]{article}
+
+% -----------------------------------------------------------------------------
+% Packages
+% -----------------------------------------------------------------------------
+
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{pgffor}
+\usepackage[hidelinks]{hyperref}
+
+% -----------------------------------------------------------------------------
+% Document information
+% -----------------------------------------------------------------------------
+
+\title{
+    Fixed-$b$ Critical Values for\\
+    A Fixed-$b$ Perspective on the Phillips--Ouliaris
+    Non-Cointegration $Z$-Tests
+}
+
+\author{
+    Sebastian Veldhuis \and Martin Wagner
+}
+
+\date{}
+
+% -----------------------------------------------------------------------------
+% Table settings
+% -----------------------------------------------------------------------------
+
+\newcommand{\tabledir}{../output/tables}
+
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{0.9}
+
+\captionsetup[table]{
+    font=small,
+    labelfont=bf,
+    skip=4pt
+}
+
+\setlength{\intextsep}{6pt}
+
+% -----------------------------------------------------------------------------
+% Table inclusion commands
+% -----------------------------------------------------------------------------
+
+\newcommand{\fixedbtable}[4]{%
+    \begingroup
+    \footnotesize
+    \input{\tabledir/cv_fixb_#1_#2_d#3_x#4.tex}%
+    \endgroup
+}
+
+\newcommand{\fixedbtables}[2]{%
+    \foreach \xnum in {0,...,5}{%
+        \subsubsection{Number of integrated regressors: \xnum}
+        \foreach \dnum in {0,...,2}{%
+            \fixedbtable{#1}{#2}{\dnum}{\xnum}
+        }%
+    }%
+}
+
+% -----------------------------------------------------------------------------
+% Document
+% -----------------------------------------------------------------------------
+
+\begin{document}
+
+\maketitle
+
+\noindent
+This document provides fixed-$b$ asymptotic critical
+values for the modified Phillips--Ouliaris
+non-cointegration test statistics $Z_\alpha^m$
+and $Z_t^m$.
+
+The critical values are obtained from 100,000
+replications using a discretization of the
+limiting distributions with 1,000 observations.
+Results are reported for significance levels
+of 1\%, 2.5\%, 5\%, and 10\%, and bandwidth
+fractions $b\in\{0.02,0.04,\ldots,1\}$.
+
+\tableofcontents
+
+\clearpage
+
+% -----------------------------------------------------------------------------
+% Modified coefficient statistic
+% -----------------------------------------------------------------------------
+
+\section{Modified Coefficient Statistic $Z_\alpha^m$}
+
+\subsection{Bartlett Kernel}
+
+\fixedbtables{zcfm}{ba}
+
+\clearpage
+
+\subsection{Parzen Kernel}
+
+\fixedbtables{zcfm}{pa}
+
+\clearpage
+
+\subsection{Bohman Kernel}
+
+\fixedbtables{zcfm}{bo}
+
+\clearpage
+
+\subsection{Daniell Kernel}
+
+\fixedbtables{zcfm}{da}
+
+\clearpage
+
+\subsection{Quadratic Spectral Kernel}
+
+\fixedbtables{zcfm}{qs}
+
+\clearpage
+
+% -----------------------------------------------------------------------------
+% Modified t-statistic
+% -----------------------------------------------------------------------------
+
+\section{Modified $t$-Statistic $Z_t^m$}
+
+\subsection{Bartlett Kernel}
+
+\fixedbtables{ztsm}{ba}
+
+\clearpage
+
+\subsection{Parzen Kernel}
+
+\fixedbtables{ztsm}{pa}
+
+\clearpage
+
+\subsection{Bohman Kernel}
+
+\fixedbtables{ztsm}{bo}
+
+\clearpage
+
+\subsection{Daniell Kernel}
+
+\fixedbtables{ztsm}{da}
+
+\clearpage
+
+\subsection{Quadratic Spectral Kernel}
+
+\fixedbtables{ztsm}{qs}
+
+\end{document}

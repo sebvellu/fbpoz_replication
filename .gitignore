@@ -15,3 +15,17 @@ output/rds/**/*.rds
 # renv
 renv/library/
 renv/staging/
+
+# LaTeX auxiliary files
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# Compiled LaTeX documents
+latex/*.pdf
