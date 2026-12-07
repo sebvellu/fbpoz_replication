@@ -1,0 +1,17 @@
+# macOS
+.DS_Store
+
+# R
+.Rhistory
+.RData
+.Ruserdata
+
+# RStudio
+.Rproj.user/
+
+# Generated numerical simulation output
+output/rds/**/*.rds
+
+# renv
+renv/library/
+renv/staging/

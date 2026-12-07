@@ -1,0 +1,24 @@
+Package: fbpoz.replication
+Type: Project
+Title: Replication Code for A Fixed-b Perspective on the
+    Phillips-Ouliaris Non-Cointegration Z-Tests
+Version: 1.0.0
+Authors@R: c(
+    person("Sebastian", "Veldhuis",
+        email = "sebvellu@outlook.com",
+        role = c("aut", "cre")),
+    person("Martin", "Wagner",
+        role = "aut"))
+Description: Code for reproducing the simulation results,
+    critical values, tables and figures of the paper.
+Imports:
+    helperkit,
+    lrvar,
+    simuutils,
+    texutils
+Remotes:
+    sebvellu/helperkit,
+    sebvellu/lrvar,
+    sebvellu/simuutils,
+    sebvellu/texutils
+Encoding: UTF-8
