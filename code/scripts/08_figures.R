@@ -88,3 +88,43 @@ stopifnot(
 )
 
 cat("\nLAP figures generated successfully.\n")
+
+# -----------------------------------------------------------------------------
+# 5. Load aggregated FSP results
+# -----------------------------------------------------------------------------
+
+meta_fsp <- load_simulation_metadata(
+    "output/rds/fsp",
+    complete = FALSE
+)
+
+cv_fsp <- load_critical_values(
+    meta = meta_fsp
+)
+
+rf_fsp <- load_rejection_frequencies(
+    meta = meta_fsp,
+    cv = list(
+        asymptotic = cv_cv,
+        size_adjusted = cv_fsp
+    )
+)
+
+
+# -----------------------------------------------------------------------------
+# 6. Generate FSP figures
+# -----------------------------------------------------------------------------
+
+files <- generate_fsp_figures(
+    freq = rf_fsp
+)
+
+stopifnot(
+    length(files) == 3L,
+    all(file.exists(files)),
+    all(file.info(files)$size > 0)
+)
+
+cat("\nFSP figures generated successfully.\n")
+
+cat("\nAll simulation figures generated successfully.\n")

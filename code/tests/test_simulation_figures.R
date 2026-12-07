@@ -410,3 +410,261 @@ unlink(
 )
 
 cat("\nAll LAP figure tests passed.\n")
+
+# -----------------------------------------------------------------------------
+# 12. Load production FSP rejection frequencies
+# -----------------------------------------------------------------------------
+
+meta_fsp <- load_simulation_metadata(
+    "output/rds/fsp",
+    complete = FALSE
+)
+
+cv_fsp <- load_critical_values(
+    meta = meta_fsp
+)
+
+rf_fsp <- load_rejection_frequencies(
+    meta = meta_fsp,
+    cv = list(
+        asymptotic = cv_cv,
+        size_adjusted = cv_fsp
+    )
+)
+
+stopifnot(
+    nrow(rf_fsp) == 94464L,
+    sum(rf_fsp$calibration == "size_adjusted") == 47232L,
+    meta_fsp$config$simulation$lgth == 500L
+)
+
+
+# -----------------------------------------------------------------------------
+# 13. Verify FSP figure data
+# -----------------------------------------------------------------------------
+
+figures <- c(
+    "bandwidth",
+    "comparison",
+    "comparison_ar"
+)
+
+for (figure in figures) {
+
+    objt <- prepare_fsp_figure(
+        freq = rf_fsp,
+        figure = figure
+    )
+
+    ncur <- if (
+        figure == "bandwidth"
+    ) 8L else 4L
+
+    stopifnot(
+        identical(
+            objt$cval,
+            seq(0, 100, 2.5)
+        ),
+        identical(
+            objt$x,
+            1 - objt$cval / 500
+        ),
+        all(diff(objt$x) < 0),
+        objt$x[1L] == 1,
+        tail(objt$x, 1L) == 0.8,
+        length(objt$values) == 4L,
+        nrow(objt$curves) == ncur,
+        identical(
+            sort(unique(objt$curves$psi)),
+            c(0, 0.9)
+        )
+    )
+
+    if (figure == "bandwidth") {
+
+        stopifnot(
+            all(objt$curves$type == "modified"),
+            identical(
+                sort(unique(objt$curves$bfrc)),
+                c(0.02, 0.1, 0.5, 1)
+            )
+        )
+
+    } else {
+
+        stopifnot(
+            all(objt$curves$bfrc == 0.02),
+            setequal(
+                objt$curves$type,
+                c("original", "modified")
+            )
+        )
+    }
+
+    stopifnot(
+        all(objt$panels$macf == 0),
+        all(
+            objt$panels$arcf ==
+                if (figure == "comparison_ar") 0.4 else 0
+        )
+    )
+
+    for (j in seq_len(4L)) {
+
+        spec <- objt$panels[j, ]
+
+        stopifnot(
+            identical(
+                dim(objt$values[[j]]),
+                c(41L, ncur)
+            ),
+            all(objt$values[[j]] >= 0),
+            all(objt$values[[j]] <= spec$ymax)
+        )
+
+        for (k in seq_len(ncur)) {
+
+            typ <- objt$curves$type[k]
+
+            sta <- spec$stat
+
+            if (typ == "modified") {
+
+                sta <- paste0(sta, "m")
+            }
+
+            ref <- rf_fsp[
+                rf_fsp$calibration == "size_adjusted" &
+                    rf_fsp$xnum == 2L &
+                    rf_fsp$dnum == 2L &
+                    rf_fsp$psi == objt$curves$psi[k] &
+                    rf_fsp$arcf == spec$arcf &
+                    rf_fsp$macf == spec$macf &
+                    rf_fsp$macv == 0.5 &
+                    rf_fsp$type == typ &
+                    rf_fsp$stat == sta &
+                    rf_fsp$krnl == spec$krnl &
+                    rf_fsp$bfrc == objt$curves$bfrc[k],
+                ,
+                drop = FALSE
+            ]
+
+            ref <- ref[
+                order(ref$cval),
+                ,
+                drop = FALSE
+            ]
+
+            stopifnot(
+                nrow(ref) == 41L,
+                identical(
+                    ref$cval,
+                    objt$cval
+                ),
+                identical(
+                    ref$rf_05,
+                    objt$values[[j]][, k]
+                )
+            )
+        }
+    }
+
+    cat(
+        "FSP figure data verified:",
+        figure,
+        "\n"
+    )
+}
+
+
+# -----------------------------------------------------------------------------
+# 14. Verify FSP null rejection frequencies
+# -----------------------------------------------------------------------------
+
+prob <- 0.05
+
+size <- meta_fsp$config$simulation$size
+
+qref <- (floor(size * prob) - 1) / size
+
+for (figure in figures) {
+
+    objt <- prepare_fsp_figure(
+        freq = rf_fsp,
+        figure = figure
+    )
+
+    for (j in seq_len(4L)) {
+
+        stopifnot(
+            all(
+                objt$values[[j]][1L, ] == qref
+            )
+        )
+    }
+}
+
+cat("FSP null rejection frequencies verified.\n")
+
+
+# -----------------------------------------------------------------------------
+# 15. Verify invariance to row ordering
+# -----------------------------------------------------------------------------
+
+set.seed(42L)
+
+temp <- rf_fsp[
+    sample(seq_len(nrow(rf_fsp))),
+    ,
+    drop = FALSE
+]
+
+for (figure in figures) {
+
+    stopifnot(
+        identical(
+            prepare_fsp_figure(rf_fsp, figure),
+            prepare_fsp_figure(temp, figure)
+        )
+    )
+}
+
+cat("FSP row ordering tests passed.\n")
+
+
+# -----------------------------------------------------------------------------
+# 16. Verify FSP figure generation
+# -----------------------------------------------------------------------------
+
+odir <- tempfile(
+    pattern = "simulation_figures_test_"
+)
+
+files <- generate_fsp_figures(
+    freq = rf_fsp,
+    output_dir = odir,
+    verbose = FALSE
+)
+
+stopifnot(
+    length(files) == 3L,
+    !anyDuplicated(files),
+    all(file.exists(files)),
+    all(file.info(files)$size > 0)
+)
+
+cat("FSP figure generation tests passed.\n")
+
+
+# -----------------------------------------------------------------------------
+# 17. Clean up
+# -----------------------------------------------------------------------------
+
+unlink(
+    odir,
+    recursive = TRUE
+)
+
+cat("\nAll FSP figure tests passed.\n")
+
+cat("\nAll simulation figure tests passed.\n")

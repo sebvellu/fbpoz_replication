@@ -885,3 +885,471 @@ generate_lap_figures <- function(
 
     invisible(files)
 }
+
+# -----------------------------------------------------------------------------
+# 15. FSP panel specifications
+# -----------------------------------------------------------------------------
+
+fsp_panel_specifications <- function(
+    figure = c("bandwidth", "comparison", "comparison_ar")
+) {
+
+    figure <- match.arg(figure)
+
+    res <- data.frame(
+        stat = c("zcf", "zts", "zcf", "zts"),
+        krnl = c("ba", "ba", "qs", "qs"),
+        arcf = rep(
+            if (figure == "comparison_ar") 0.4 else 0,
+            4L
+        ),
+        macf = rep(0, 4L),
+        ymax = rep(1, 4L),
+        stringsAsFactors = FALSE
+    )
+
+    return(res)
+}
+
+
+# -----------------------------------------------------------------------------
+# 16. Construct FSP figure data
+# -----------------------------------------------------------------------------
+
+prepare_fsp_figure <- function(
+    freq,
+    figure = c("bandwidth", "comparison", "comparison_ar"),
+    prob = "rf_05"
+) {
+
+    figure <- match.arg(figure)
+
+    spec <- fsp_panel_specifications(figure)
+
+    lgth <- 500L
+
+    cval <- seq(0, 100, 2.5)
+
+    alfa <- 1 - cval / lgth
+
+    if (figure == "bandwidth") {
+
+        curves <- expand.grid(
+            bfrc = c(0.02, 0.1, 0.5, 1),
+            psi = c(0, 0.9),
+            type = "modified",
+            KEEP.OUT.ATTRS = FALSE,
+            stringsAsFactors = FALSE
+        )
+
+    } else {
+
+        curves <- expand.grid(
+            type = c("original", "modified"),
+            psi = c(0, 0.9),
+            bfrc = 0.02,
+            KEEP.OUT.ATTRS = FALSE,
+            stringsAsFactors = FALSE
+        )
+    }
+
+    res <- vector(
+        "list",
+        nrow(spec)
+    )
+
+    for (j in seq_len(nrow(spec))) {
+
+        vals <- matrix(
+            NA_real_,
+            nrow = length(cval),
+            ncol = nrow(curves)
+        )
+
+        for (k in seq_len(nrow(curves))) {
+
+            stat <- spec$stat[j]
+
+            if (curves$type[k] == "modified") {
+
+                stat <- paste0(stat, "m")
+            }
+
+            vals[, k] <- rejection_frequency_curve(
+                freq = freq,
+                xvar = "cval",
+                xvec = cval,
+                prob = prob,
+                calibration = "size_adjusted",
+                xnum = 2L,
+                dnum = 2L,
+                psi = curves$psi[k],
+                arcf = spec$arcf[j],
+                macf = spec$macf[j],
+                macv = 0.5,
+                type = curves$type[k],
+                stat = stat,
+                krnl = spec$krnl[j],
+                bfrc = curves$bfrc[k]
+            )
+        }
+
+        colnames(vals) <- paste(
+            curves$type,
+            curves$bfrc,
+            curves$psi,
+            sep = "_"
+        )
+
+        res[[j]] <- vals
+    }
+
+    return(list(
+        figure = figure,
+        prob = prob,
+        lgth = lgth,
+        cval = cval,
+        x = alfa,
+        panels = spec,
+        curves = curves,
+        values = res
+    ))
+}
+
+
+# -----------------------------------------------------------------------------
+# 17. FSP panel titles
+# -----------------------------------------------------------------------------
+
+fsp_panel_title <- function(spec, figure) {
+
+    if (figure == "bandwidth") {
+
+        spec$stat <- paste0(
+            spec$stat,
+            "m"
+        )
+
+        return(
+            lap_panel_title(spec)
+        )
+    }
+
+    return(
+        enr_panel_title(
+            spec = spec,
+            figure = "kernels"
+        )
+    )
+}
+
+
+# -----------------------------------------------------------------------------
+# 18. FSP legend labels
+# -----------------------------------------------------------------------------
+
+fsp_legend_labels <- function(objt) {
+
+    curves <- objt$curves
+
+    res <- vector(
+        "list",
+        nrow(curves)
+    )
+
+    for (k in seq_len(nrow(curves))) {
+
+        if (objt$figure == "bandwidth") {
+
+            res[[k]] <- substitute(
+                paste(b == bb, ", ", psi == pp),
+                list(
+                    bb = curves$bfrc[k],
+                    pp = curves$psi[k]
+                )
+            )
+
+        } else {
+
+            typ <- if (
+                curves$type[k] == "original"
+            ) "PO" else "Fb"
+
+            res[[k]] <- substitute(
+                paste(tt, ", ", psi == pp),
+                list(
+                    tt = typ,
+                    pp = curves$psi[k]
+                )
+            )
+        }
+    }
+
+    return(as.expression(res))
+}
+
+
+# -----------------------------------------------------------------------------
+# 19. FSP figure filenames
+# -----------------------------------------------------------------------------
+
+fsp_figure_filename <- function(
+    figure = c("bandwidth", "comparison", "comparison_ar"),
+    output_dir = "output/figures"
+) {
+
+    figure <- match.arg(figure)
+
+    name <- switch(
+        figure,
+        bandwidth = paste0(
+            "fsp_slct_500_nrml_br_",
+            "4x4_col_a100_m100_x2_d2.pdf"
+        ),
+        comparison = paste0(
+            "fsp_slct_500_nrml_T_",
+            "4x4_col_a100_m100_r0_d2.pdf"
+        ),
+        comparison_ar = paste0(
+            "fsp_slct_500_nrml_T_",
+            "4x4_col_a140_m100_r0_d2.pdf"
+        )
+    )
+
+    return(
+        file.path(output_dir, name)
+    )
+}
+
+
+# -----------------------------------------------------------------------------
+# 20. Render an FSP figure
+# -----------------------------------------------------------------------------
+
+plot_fsp_figure <- function(
+    objt,
+    file,
+    width = 7,
+    height = 4.2,
+    lwd = 1.5,
+    pcex = 0.5
+) {
+
+    bandwidth <- objt$figure == "bandwidth"
+
+    ncur <- if (bandwidth) 8L else 4L
+
+    stopifnot(
+        length(objt$values) == 4L,
+        nrow(objt$panels) == 4L,
+        nrow(objt$curves) == ncur
+    )
+
+    odir <- dirname(file)
+
+    if (!dir.exists(odir)) {
+
+        dir.create(
+            odir,
+            recursive = TRUE
+        )
+    }
+
+    grDevices::pdf(
+        file = file,
+        width = width,
+        height = height,
+        family = "Helvetica",
+        useDingbats = FALSE
+    )
+
+    on.exit(
+        grDevices::dev.off(),
+        add = TRUE
+    )
+
+    graphics::layout(
+        mat = matrix(
+            c(1, 2, 3, 4, 5, 5),
+            nrow = 3L,
+            byrow = TRUE
+        ),
+        heights = c(
+            1,
+            1,
+            if (bandwidth) 0.3 else 0.15
+        )
+    )
+
+    graphics::par(
+        mar = c(3.2, 2.8, 1.5, 1.0),
+        mgp = c(1.9, 0.65, 0),
+        xaxs = "i",
+        yaxs = "i",
+        las = 1,
+        cex = 1,
+        cex.main = 1,
+        font.main = 1
+    )
+
+    if (bandwidth) {
+
+        lty <- rep(
+            1:4,
+            times = 2L
+        )
+
+        pch <- rep(
+            c(NA_integer_, 1L),
+            each = 4L
+        )
+
+        lord <- c(
+            1L, 5L, 2L, 6L,
+            3L, 7L, 4L, 8L
+        )
+
+    } else {
+
+        lty <- c(1, 1, 2, 2)
+
+        pch <- c(NA, 1, NA, 1)
+
+        lord <- seq_len(4L)
+    }
+
+    indx <- which(
+        objt$cval %% 10 == 0
+    )
+
+    for (j in seq_len(4L)) {
+
+        vals <- objt$values[[j]]
+
+        spec <- objt$panels[j, ]
+
+        graphics::plot(
+            x = objt$x,
+            y = vals[, 1L],
+            type = "n",
+            xlim = c(1, 0.8),
+            ylim = c(0, spec$ymax),
+            xlab = expression(alpha),
+            ylab = "",
+            main = fsp_panel_title(
+                spec,
+                objt$figure
+            )
+        )
+
+        graphics::abline(
+            h = unname(
+                rejection_frequency_probs()[objt$prob]
+            ),
+            col = "gray60",
+            lty = 3,
+            lwd = 0.8
+        )
+
+        for (k in seq_len(ncur)) {
+
+            graphics::lines(
+                objt$x,
+                vals[, k],
+                col = "black",
+                lty = lty[k],
+                lwd = lwd
+            )
+
+            if (!is.na(pch[k])) {
+
+                graphics::points(
+                    objt$x[indx],
+                    vals[indx, k],
+                    col = "black",
+                    pch = pch[k],
+                    cex = pcex,
+                    lwd = lwd
+                )
+            }
+        }
+    }
+
+    graphics::par(
+        mar = rep(0, 4L)
+    )
+
+    graphics::plot.new()
+
+    graphics::legend(
+        "center",
+        legend = fsp_legend_labels(objt)[lord],
+        col = rep("black", ncur),
+        lty = lty[lord],
+        pch = pch[lord],
+        lwd = lwd,
+        pt.cex = pcex,
+        ncol = 4L,
+        horiz = FALSE,
+        bty = "n",
+        cex = if (bandwidth) 0.85 else 0.9
+    )
+
+    invisible(file)
+}
+
+
+# -----------------------------------------------------------------------------
+# 21. Generate FSP figures
+# -----------------------------------------------------------------------------
+
+generate_fsp_figures <- function(
+    freq,
+    output_dir = "output/figures",
+    verbose = TRUE
+) {
+
+    figures <- c(
+        "bandwidth",
+        "comparison",
+        "comparison_ar"
+    )
+
+    files <- character(
+        length(figures)
+    )
+
+    for (j in seq_along(figures)) {
+
+        objt <- prepare_fsp_figure(
+            freq = freq,
+            figure = figures[j]
+        )
+
+        files[j] <- fsp_figure_filename(
+            figure = figures[j],
+            output_dir = output_dir
+        )
+
+        plot_fsp_figure(
+            objt = objt,
+            file = files[j]
+        )
+
+        if (verbose) {
+
+            cat(
+                "Figure generated:",
+                files[j],
+                "\n"
+            )
+        }
+    }
+
+    stopifnot(
+        all(file.exists(files)),
+        all(file.info(files)$size > 0)
+    )
+
+    invisible(files)
+}
