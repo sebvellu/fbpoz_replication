@@ -24,7 +24,7 @@ enr_config <- list(
     ),
 
     computation = list(
-        block_size = 1000L,
+        block_size = 250L,
         output_dir = "output/rds/enr"
     )
 )
