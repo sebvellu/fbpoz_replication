@@ -29,3 +29,6 @@ renv/staging/
 
 # Compiled LaTeX documents
 latex/*.pdf
+
+# Generated figures
+output/figures/*.pdf
