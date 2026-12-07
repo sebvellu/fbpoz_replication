@@ -1096,6 +1096,27 @@ initialize_simulation <- function(conf) {
             stop("Stored replication partition differs.")
         }
 
+        # Verify compatibility with the recorded software
+        # environment.
+
+        software <- list(
+            R = R.version.string,
+            platform = R.version$platform,
+            lrvar = as.character(
+                utils::packageVersion("lrvar")
+            )
+        )
+
+        if (!identical(meta$software, software)) {
+
+            stop(
+                paste0(
+                    "Stored and current software ",
+                    "environments differ."
+                )
+            )
+        }
+
         return(meta)
     }
 
