@@ -204,7 +204,7 @@ asymptotic_errors <- function(objt, xnum, rho2 = 0) {
 # Returns:
 #   Numeric vector of dependent variable observations.
 
-asymptotic_response <- function(wvls, cval = 0) {
+local_to_unity_response <- function(wvls, cval = 0) {
 
     stopifnot(
         is.numeric(wvls),
@@ -238,3 +238,5 @@ asymptotic_response <- function(wvls, cval = 0) {
 
     return(as.numeric(yvls))
 }
+
+asymptotic_response <- local_to_unity_response
