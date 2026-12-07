@@ -702,3 +702,702 @@ initialize_block <- function(size, nsta) {
         ncol = nsta
     ))
 }
+
+# -----------------------------------------------------------------------------
+# 11. Manage simulation RNG states
+# -----------------------------------------------------------------------------
+
+# Determine the number of Gaussian random variables
+# generated in each Monte Carlo replication.
+
+simulation_rng_count <- function(conf) {
+
+    validate_config(conf)
+
+    return(
+        as.double(conf$simulation$lgth) *
+            (max(conf$design$xnum) + 1L)
+    )
+}
+
+
+# Determine the RNG states at the beginning and end
+# of each simulation block.
+#
+# The original sequential random number stream is
+# preserved independently of the block size.
+#
+# The RNG state of the calling environment is restored
+# before returning.
+
+simulation_rng_states <- function(conf) {
+
+    validate_config(conf)
+
+    # Preserve the current RNG specification and state.
+
+    kind_before <- RNGkind()
+
+    seed_exists <- exists(
+        ".Random.seed",
+        envir = .GlobalEnv,
+        inherits = FALSE
+    )
+
+    if (seed_exists) {
+
+        seed_before <- get(
+            ".Random.seed",
+            envir = .GlobalEnv,
+            inherits = FALSE
+        )
+    }
+
+    on.exit({
+
+        do.call(
+            RNGkind,
+            as.list(kind_before)
+        )
+
+        if (seed_exists) {
+
+            assign(
+                ".Random.seed",
+                seed_before,
+                envir = .GlobalEnv
+            )
+
+        } else if (exists(
+            ".Random.seed",
+            envir = .GlobalEnv,
+            inherits = FALSE
+        )) {
+
+            rm(
+                ".Random.seed",
+                envir = .GlobalEnv
+            )
+        }
+
+    }, add = TRUE)
+
+    # Explicitly specify the RNG and normal generator.
+
+    RNGkind(
+        kind = "Mersenne-Twister",
+        normal.kind = "Inversion",
+        sample.kind = "Rejection"
+    )
+
+    set.seed(conf$simulation$seed)
+
+    blck <- simulation_blocks(
+        size = conf$simulation$size,
+        block_size = conf$computation$block_size
+    )
+
+    nrng <- simulation_rng_count(conf)
+
+    res <- vector("list", nrow(blck))
+
+    for (j in seq_len(nrow(blck))) {
+
+        rng_start <- .Random.seed
+
+        # Advance the RNG by exactly the number of
+        # Gaussian random variables used in this block.
+        #
+        # Generate the random variables replicationwise
+        # to reproduce the original sequence of calls.
+
+        for (i in seq_len(blck$size[j])) {
+
+            invisible(rnorm(nrng))
+        }
+
+        rng_end <- .Random.seed
+
+        res[[j]] <- list(
+            block = blck$block[j],
+            first = blck$first[j],
+            last = blck$last[j],
+            rng_start = rng_start,
+            rng_end = rng_end
+        )
+    }
+
+    return(res)
+}
+
+
+# Restore a previously recorded simulation RNG state.
+
+restore_rng_state <- function(seed) {
+
+    stopifnot(
+        is.integer(seed),
+        length(seed) == 626L,
+        !anyNA(seed)
+    )
+
+    assign(
+        ".Random.seed",
+        seed,
+        envir = .GlobalEnv
+    )
+
+    invisible(NULL)
+}
+
+# -----------------------------------------------------------------------------
+# 12. Construct simulation metadata
+# -----------------------------------------------------------------------------
+
+# Construct metadata describing the statistical design,
+# computational settings, parameter grid, replication
+# blocks and RNG states.
+
+simulation_metadata <- function(conf) {
+
+    validate_config(conf)
+
+    blck <- simulation_blocks(
+        size = conf$simulation$size,
+        block_size = conf$computation$block_size
+    )
+
+    grid <- simulation_grid(conf)
+
+    rngs <- simulation_rng_states(conf)
+
+    return(list(
+
+        version = 1L,
+
+        config = conf,
+
+        grid = grid,
+
+        blocks = blck,
+
+        rng = list(
+            kind = c(
+                "Mersenne-Twister",
+                "Inversion",
+                "Rejection"
+            ),
+            count = simulation_rng_count(conf),
+            states = rngs
+        ),
+
+        software = list(
+            R = R.version.string,
+            platform = R.version$platform,
+            lrvar = as.character(
+                utils::packageVersion("lrvar")
+            )
+        )
+    ))
+}
+
+# -----------------------------------------------------------------------------
+# 13. Construct simulation output filenames
+# -----------------------------------------------------------------------------
+
+# Construct the filename of the simulation metadata.
+
+metadata_filename <- function(output_dir) {
+
+    return(
+        file.path(
+            output_dir,
+            "metadata.rds"
+        )
+    )
+}
+
+
+# Construct the filename of a simulation block.
+
+block_filename <- function(output_dir, block) {
+
+    stopifnot(
+        is.numeric(block),
+        length(block) == 1L,
+        is.finite(block),
+        block >= 1L,
+        block == floor(block),
+        block <= .Machine$integer.max
+    )
+
+    return(
+        file.path(
+            output_dir,
+            sprintf(
+                "block_%06d.rds",
+                as.integer(block)
+            )
+        )
+    )
+}
+
+# -----------------------------------------------------------------------------
+# 14. Save RDS files safely
+# -----------------------------------------------------------------------------
+
+# Write an RDS file to a temporary filename before
+# renaming it to its final filename.
+#
+# Existing output files are not overwritten.
+#
+# Temporary files are removed if an error occurs.
+
+save_rds_atomic <- function(
+    objt, file, compress = FALSE
+) {
+
+    stopifnot(
+        is.character(file),
+        length(file) == 1L,
+        !is.na(file),
+        nzchar(file),
+        dir.exists(dirname(file))
+    )
+
+    if (file.exists(file)) {
+
+        stop(
+            paste0(
+                "Output file already exists: ",
+                file
+            )
+        )
+    }
+
+    temp <- tempfile(
+        pattern = ".tmp_",
+        tmpdir = dirname(file),
+        fileext = ".rds"
+    )
+
+    on.exit({
+
+        if (file.exists(temp)) {
+
+            unlink(temp)
+        }
+
+    }, add = TRUE)
+
+    saveRDS(
+        object = objt,
+        file = temp,
+        compress = compress
+    )
+
+    if (file.exists(file)) {
+
+        stop(
+            paste0(
+                "Output file already exists: ",
+                file
+            )
+        )
+    }
+
+    if (!file.rename(temp, file)) {
+
+        stop(
+            paste0(
+                "Could not rename temporary output file: ",
+                file
+            )
+        )
+    }
+
+    invisible(file)
+}
+
+# -----------------------------------------------------------------------------
+# 15. Initialize a simulation
+# -----------------------------------------------------------------------------
+
+# Initialize the simulation output directory and metadata.
+#
+# If metadata already exist, check compatibility with
+# the requested configuration and return the stored
+# metadata without regenerating the RNG states.
+
+initialize_simulation <- function(conf) {
+
+    validate_config(conf)
+
+    odir <- conf$computation$output_dir
+
+    if (!dir.exists(odir)) {
+
+        dir.create(
+            odir,
+            recursive = TRUE,
+            showWarnings = FALSE
+        )
+    }
+
+    if (!dir.exists(odir)) {
+
+        stop(
+            paste0(
+                "Could not create output directory: ",
+                odir
+            )
+        )
+    }
+
+    file <- metadata_filename(odir)
+
+    # Resume an existing simulation.
+
+    if (file.exists(file)) {
+
+        meta <- readRDS(file)
+
+        if (!identical(meta$version, 1L)) {
+
+            stop("Unsupported metadata version.")
+        }
+
+        if (!identical(meta$config, conf)) {
+
+            stop(
+                paste0(
+                    "Stored and requested simulation ",
+                    "configurations differ."
+                )
+            )
+        }
+
+        if (!identical(
+            meta$grid,
+            simulation_grid(conf)
+        )) {
+
+            stop("Stored simulation parameter grid differs.")
+        }
+
+        if (!identical(
+            meta$blocks,
+            simulation_blocks(
+                size = conf$simulation$size,
+                block_size = conf$computation$block_size
+            )
+        )) {
+
+            stop("Stored replication partition differs.")
+        }
+
+        return(meta)
+    }
+
+    # Do not initialize a new simulation in a directory
+    # already containing simulation blocks.
+
+    flst <- list.files(
+        odir,
+        pattern = "^block_[0-9]+\\.rds$"
+    )
+
+    if (length(flst) > 0L) {
+
+        stop(
+            paste0(
+                "Simulation blocks exist without ",
+                "a corresponding metadata file."
+            )
+        )
+    }
+
+    # Initialize a new simulation.
+
+    meta <- simulation_metadata(conf)
+
+    save_rds_atomic(
+        objt = meta,
+        file = file,
+        compress = FALSE
+    )
+
+    return(meta)
+}
+
+# -----------------------------------------------------------------------------
+# 16. Construct a completed simulation block
+# -----------------------------------------------------------------------------
+
+# Combine the numerical simulation results with the
+# corresponding replication identifiers and RNG states.
+
+make_block <- function(
+    meta, block, statistics, rng_start, rng_end
+) {
+
+    stopifnot(
+        is.numeric(block),
+        length(block) == 1L,
+        is.finite(block),
+        block == floor(block),
+        block >= 1L,
+        block <= nrow(meta$blocks)
+    )
+
+    indx <- as.integer(block)
+
+    res <- list(
+
+        version = meta$version,
+
+        simulation = meta$config$simulation$name,
+
+        block = indx,
+
+        first = meta$blocks$first[indx],
+
+        last = meta$blocks$last[indx],
+
+        rng_start = rng_start,
+
+        rng_end = rng_end,
+
+        statistics = statistics
+    )
+
+    validate_block(
+        objt = res,
+        meta = meta,
+        block = indx
+    )
+
+    return(res)
+}
+
+# -----------------------------------------------------------------------------
+# 17. Validate simulation blocks
+# -----------------------------------------------------------------------------
+
+# Verify the identifiers, RNG states, dimensions and
+# completeness of a simulation block.
+
+validate_block <- function(objt, meta, block) {
+
+    stopifnot(
+        is.list(objt),
+        is.numeric(block),
+        length(block) == 1L,
+        is.finite(block),
+        block == floor(block),
+        block >= 1L,
+        block <= nrow(meta$blocks)
+    )
+
+    indx <- as.integer(block)
+
+    blck <- meta$blocks[indx, , drop = FALSE]
+
+    rngs <- meta$rng$states[[indx]]
+
+    stopifnot(
+
+        # Metadata and replication identifiers.
+
+        identical(
+            objt$version,
+            meta$version
+        ),
+
+        identical(
+            objt$simulation,
+            meta$config$simulation$name
+        ),
+
+        identical(
+            objt$block,
+            indx
+        ),
+
+        identical(
+            objt$first,
+            blck$first
+        ),
+
+        identical(
+            objt$last,
+            blck$last
+        ),
+
+        # RNG states.
+
+        identical(
+            objt$rng_start,
+            rngs$rng_start
+        ),
+
+        identical(
+            objt$rng_end,
+            rngs$rng_end
+        ),
+
+        # Numerical output.
+
+        is.matrix(objt$statistics),
+
+        is.double(objt$statistics),
+
+        nrow(objt$statistics) == blck$size,
+
+        ncol(objt$statistics) == nrow(meta$grid),
+
+        all(is.finite(objt$statistics))
+    )
+
+    invisible(TRUE)
+}
+
+# -----------------------------------------------------------------------------
+# 18. Save and read simulation blocks
+# -----------------------------------------------------------------------------
+
+# Validate and save a completed simulation block.
+
+save_block <- function(
+    objt, meta, compress = FALSE
+) {
+
+    validate_block(
+        objt = objt,
+        meta = meta,
+        block = objt$block
+    )
+
+    file <- block_filename(
+        output_dir = meta$config$computation$output_dir,
+        block = objt$block
+    )
+
+    save_rds_atomic(
+        objt = objt,
+        file = file,
+        compress = compress
+    )
+
+    invisible(file)
+}
+
+
+# Read and validate a previously saved simulation block.
+
+read_block <- function(meta, block) {
+
+    stopifnot(
+        is.numeric(block),
+        length(block) == 1L,
+        is.finite(block),
+        block == floor(block),
+        block >= 1L,
+        block <= nrow(meta$blocks)
+    )
+
+    file <- block_filename(
+        output_dir = meta$config$computation$output_dir,
+        block = block
+    )
+
+    if (!file.exists(file)) {
+
+        stop(
+            paste0(
+                "Simulation block does not exist: ",
+                file
+            )
+        )
+    }
+
+    objt <- readRDS(file)
+
+    validate_block(
+        objt = objt,
+        meta = meta,
+        block = block
+    )
+
+    return(objt)
+}
+
+# -----------------------------------------------------------------------------
+# 19. Identify completed simulation blocks
+# -----------------------------------------------------------------------------
+
+# Identify completed simulation blocks.
+#
+# If validate = TRUE, read and validate every existing
+# block before classifying it as completed.
+
+completed_blocks <- function(meta, validate = TRUE) {
+
+    stopifnot(
+        is.logical(validate),
+        length(validate) == 1L,
+        !is.na(validate)
+    )
+
+    odir <- meta$config$computation$output_dir
+
+    blck <- meta$blocks$block
+
+    flst <- vapply(
+        blck,
+        function(j) {
+
+            block_filename(
+                output_dir = odir,
+                block = j
+            )
+        },
+        character(1L)
+    )
+
+    done <- file.exists(flst)
+
+    if (validate) {
+
+        for (j in blck[done]) {
+
+            invisible(
+                read_block(
+                    meta = meta,
+                    block = j
+                )
+            )
+        }
+    }
+
+    return(blck[done])
+}
+
+
+# Identify simulation blocks that still need to
+# be calculated.
+
+pending_blocks <- function(meta, validate = TRUE) {
+
+    done <- completed_blocks(
+        meta = meta,
+        validate = validate
+    )
+
+    return(
+        setdiff(
+            meta$blocks$block,
+            done
+        )
+    )
+}
