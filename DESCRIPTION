@@ -10,15 +10,13 @@ Authors@R: c(
     person("Martin", "Wagner",
         role = "aut"))
 Description: Code for reproducing the simulation results,
-    critical values, tables and figures of the paper.
+    critical value tables, and figures associated with the paper.
 Imports:
     helperkit,
     lrvar,
-    simuutils,
     texutils
 Remotes:
     sebvellu/helperkit,
     sebvellu/lrvar,
-    sebvellu/simuutils,
     sebvellu/texutils
 Encoding: UTF-8
