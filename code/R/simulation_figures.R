@@ -124,8 +124,11 @@ enr_panel_specifications <- function(
 prepare_enr_figure <- function(
     freq,
     figure = c("kernels", "arma"),
-    prob = "rf_05"
+    prob = "rf_05",
+    dnum = 2L
 ) {
+
+    stopifnot(length(dnum) == 1L, dnum %in% c(1L, 2L))
 
     figure <- match.arg(figure)
 
@@ -172,7 +175,7 @@ prepare_enr_figure <- function(
                 prob = prob,
                 calibration = "asymptotic",
                 xnum = 2L,
-                dnum = 2L,
+                dnum = dnum,
                 psi = curves$psi[k],
                 arcf = spec$arcf[j],
                 macf = spec$macf[j],
@@ -189,6 +192,11 @@ prepare_enr_figure <- function(
             curves$psi,
             sep = "_"
         )
+
+        if (dnum == 1L && max(vals) > spec$ymax[j]) {
+
+            spec$ymax[j] <- min(1, max(pretty(c(0, max(vals)))))
+        }
 
         res[[j]] <- vals
     }
@@ -260,8 +268,11 @@ enr_panel_title <- function(
 
 enr_figure_filename <- function(
     figure = c("kernels", "arma"),
-    output_dir = "output/figures"
+    output_dir = "output/figures",
+    dnum = 2L
 ) {
+
+    stopifnot(length(dnum) == 1L, dnum %in% c(1L, 2L))
 
     figure <- match.arg(figure)
 
@@ -278,7 +289,7 @@ enr_figure_filename <- function(
     )
 
     return(
-        file.path(output_dir, name)
+        file.path(output_dir, sub("_d2\\.pdf$", paste0("_d", dnum, ".pdf"), name))
     )
 }
 
@@ -441,8 +452,11 @@ plot_enr_figure <- function(
 generate_enr_figures <- function(
     freq,
     output_dir = "output/figures",
-    verbose = TRUE
+    verbose = TRUE,
+    dnum = 2L
 ) {
+
+    stopifnot(length(dnum) == 1L, dnum %in% c(1L, 2L))
 
     figures <- c("kernels", "arma")
 
@@ -454,12 +468,14 @@ generate_enr_figures <- function(
 
         objt <- prepare_enr_figure(
             freq = freq,
-            figure = figures[j]
+            figure = figures[j],
+            dnum = dnum
         )
 
         files[j] <- enr_figure_filename(
             figure = figures[j],
-            output_dir = output_dir
+            output_dir = output_dir,
+            dnum = dnum
         )
 
         plot_enr_figure(
@@ -507,8 +523,11 @@ lap_panel_specifications <- function() {
 prepare_lap_figure <- function(
     freq,
     figure = c("xnum", "rho2"),
-    prob = "rf_05"
+    prob = "rf_05",
+    dnum = 2L
 ) {
+
+    stopifnot(length(dnum) == 1L, dnum %in% c(1L, 2L))
 
     figure <- match.arg(figure)
 
@@ -559,7 +578,7 @@ prepare_lap_figure <- function(
                 prob = prob,
                 calibration = "lap_null",
                 xnum = curves$xnum[k],
-                dnum = 2L,
+                dnum = dnum,
                 rho2 = curves$rho2[k],
                 type = "modified",
                 stat = spec$stat[j],
@@ -666,8 +685,11 @@ lap_legend_labels <- function(objt) {
 
 lap_figure_filename <- function(
     figure = c("xnum", "rho2"),
-    output_dir = "output/figures"
+    output_dir = "output/figures",
+    dnum = 2L
 ) {
+
+    stopifnot(length(dnum) == 1L, dnum %in% c(1L, 2L))
 
     figure <- match.arg(figure)
 
@@ -678,7 +700,7 @@ lap_figure_filename <- function(
     )
 
     return(
-        file.path(output_dir, name)
+        file.path(output_dir, sub("_d2\\.pdf$", paste0("_d", dnum, ".pdf"), name))
     )
 }
 
@@ -842,8 +864,11 @@ plot_lap_figure <- function(
 generate_lap_figures <- function(
     freq,
     output_dir = "output/figures",
-    verbose = TRUE
+    verbose = TRUE,
+    dnum = 2L
 ) {
+
+    stopifnot(length(dnum) == 1L, dnum %in% c(1L, 2L))
 
     figures <- c("xnum", "rho2")
 
@@ -855,12 +880,14 @@ generate_lap_figures <- function(
 
         objt <- prepare_lap_figure(
             freq = freq,
-            figure = figures[j]
+            figure = figures[j],
+            dnum = dnum
         )
 
         files[j] <- lap_figure_filename(
             figure = figures[j],
-            output_dir = output_dir
+            output_dir = output_dir,
+            dnum = dnum
         )
 
         plot_lap_figure(
@@ -919,8 +946,11 @@ fsp_panel_specifications <- function(
 prepare_fsp_figure <- function(
     freq,
     figure = c("bandwidth", "comparison", "comparison_ar"),
-    prob = "rf_05"
+    prob = "rf_05",
+    dnum = 2L
 ) {
+
+    stopifnot(length(dnum) == 1L, dnum %in% c(1L, 2L))
 
     figure <- match.arg(figure)
 
@@ -982,7 +1012,7 @@ prepare_fsp_figure <- function(
                 prob = prob,
                 calibration = "size_adjusted",
                 xnum = 2L,
-                dnum = 2L,
+                dnum = dnum,
                 psi = curves$psi[k],
                 arcf = spec$arcf[j],
                 macf = spec$macf[j],
@@ -1095,8 +1125,11 @@ fsp_legend_labels <- function(objt) {
 
 fsp_figure_filename <- function(
     figure = c("bandwidth", "comparison", "comparison_ar"),
-    output_dir = "output/figures"
+    output_dir = "output/figures",
+    dnum = 2L
 ) {
+
+    stopifnot(length(dnum) == 1L, dnum %in% c(1L, 2L))
 
     figure <- match.arg(figure)
 
@@ -1117,7 +1150,7 @@ fsp_figure_filename <- function(
     )
 
     return(
-        file.path(output_dir, name)
+        file.path(output_dir, sub("_d2\\.pdf$", paste0("_d", dnum, ".pdf"), name))
     )
 }
 
@@ -1306,8 +1339,11 @@ plot_fsp_figure <- function(
 generate_fsp_figures <- function(
     freq,
     output_dir = "output/figures",
-    verbose = TRUE
+    verbose = TRUE,
+    dnum = 2L
 ) {
+
+    stopifnot(length(dnum) == 1L, dnum %in% c(1L, 2L))
 
     figures <- c(
         "bandwidth",
@@ -1323,12 +1359,14 @@ generate_fsp_figures <- function(
 
         objt <- prepare_fsp_figure(
             freq = freq,
-            figure = figures[j]
+            figure = figures[j],
+            dnum = dnum
         )
 
         files[j] <- fsp_figure_filename(
             figure = figures[j],
-            output_dir = output_dir
+            output_dir = output_dir,
+            dnum = dnum
         )
 
         plot_fsp_figure(

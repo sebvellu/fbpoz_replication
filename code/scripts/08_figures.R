@@ -39,12 +39,20 @@ rf_enr <- load_rejection_frequencies(
 # 2. Generate ENR figures
 # -----------------------------------------------------------------------------
 
-files <- generate_enr_figures(
-    freq = rf_enr
+files <- unlist(
+    lapply(
+        c(1L, 2L),
+        function(dnum) generate_enr_figures(
+            freq = rf_enr,
+            dnum = dnum
+        )
+    ),
+    use.names = FALSE
 )
 
 stopifnot(
-    length(files) == 2L,
+    length(files) == 4L,
+    !anyDuplicated(files),
     all(file.exists(files)),
     all(file.info(files)$size > 0)
 )
@@ -77,12 +85,20 @@ rf_lap <- load_rejection_frequencies(
 # 4. Generate LAP figures
 # -----------------------------------------------------------------------------
 
-files <- generate_lap_figures(
-    freq = rf_lap
+files <- unlist(
+    lapply(
+        c(1L, 2L),
+        function(dnum) generate_lap_figures(
+            freq = rf_lap,
+            dnum = dnum
+        )
+    ),
+    use.names = FALSE
 )
 
 stopifnot(
-    length(files) == 2L,
+    length(files) == 4L,
+    !anyDuplicated(files),
     all(file.exists(files)),
     all(file.info(files)$size > 0)
 )
@@ -115,12 +131,20 @@ rf_fsp <- load_rejection_frequencies(
 # 6. Generate FSP figures
 # -----------------------------------------------------------------------------
 
-files <- generate_fsp_figures(
-    freq = rf_fsp
+files <- unlist(
+    lapply(
+        c(1L, 2L),
+        function(dnum) generate_fsp_figures(
+            freq = rf_fsp,
+            dnum = dnum
+        )
+    ),
+    use.names = FALSE
 )
 
 stopifnot(
-    length(files) == 3L,
+    length(files) == 6L,
+    !anyDuplicated(files),
     all(file.exists(files)),
     all(file.info(files)$size > 0)
 )
