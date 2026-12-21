@@ -143,7 +143,7 @@ files <- unlist(
 )
 
 stopifnot(
-    length(files) == 6L,
+    length(files) == 8L,
     !anyDuplicated(files),
     all(file.exists(files)),
     all(file.info(files)$size > 0)

@@ -956,7 +956,7 @@ generate_lap_figures <- function(
 # -----------------------------------------------------------------------------
 
 fsp_panel_specifications <- function(
-    figure = c("bandwidth", "comparison", "comparison_ar")
+    figure = c("bandwidth", "bandwidth_ar", "comparison", "comparison_ar")
 ) {
 
     figure <- match.arg(figure)
@@ -965,7 +965,7 @@ fsp_panel_specifications <- function(
         stat = c("zcf", "zts", "zcf", "zts"),
         krnl = c("ba", "ba", "qs", "qs"),
         arcf = rep(
-            if (figure == "comparison_ar") 0.4 else 0,
+            if (figure %in% c("bandwidth_ar", "comparison_ar")) 0.4 else 0,
             4L
         ),
         macf = rep(0, 4L),
@@ -983,7 +983,7 @@ fsp_panel_specifications <- function(
 
 prepare_fsp_figure <- function(
     freq,
-    figure = c("bandwidth", "comparison", "comparison_ar"),
+    figure = c("bandwidth", "bandwidth_ar", "comparison", "comparison_ar"),
     prob = "rf_05",
     dnum = 2L
 ) {
@@ -1000,7 +1000,7 @@ prepare_fsp_figure <- function(
 
     alfa <- 1 - cval / lgth
 
-    if (figure == "bandwidth") {
+    if (figure %in% c("bandwidth", "bandwidth_ar")) {
 
         curves <- expand.grid(
             bfrc = c(0.02, 0.1, 0.5, 1),
@@ -1091,7 +1091,7 @@ prepare_fsp_figure <- function(
 
 fsp_panel_title <- function(spec, figure) {
 
-    if (figure == "bandwidth") {
+    if (figure %in% c("bandwidth", "bandwidth_ar")) {
 
         spec$stat <- paste0(
             spec$stat,
@@ -1127,7 +1127,7 @@ fsp_legend_labels <- function(objt) {
 
     for (k in seq_len(nrow(curves))) {
 
-        if (objt$figure == "bandwidth") {
+        if (objt$figure %in% c("bandwidth", "bandwidth_ar")) {
 
             res[[k]] <- substitute(
                 paste(b == bb, ", ", psi == pp),
@@ -1162,7 +1162,7 @@ fsp_legend_labels <- function(objt) {
 # -----------------------------------------------------------------------------
 
 fsp_figure_filename <- function(
-    figure = c("bandwidth", "comparison", "comparison_ar"),
+    figure = c("bandwidth", "bandwidth_ar", "comparison", "comparison_ar"),
     output_dir = "output/figures",
     dnum = 2L
 ) {
@@ -1176,6 +1176,10 @@ fsp_figure_filename <- function(
         bandwidth = paste0(
             "fsp_slct_500_nrml_br_",
             "4x4_col_a100_m100_x2_d2.pdf"
+        ),
+        bandwidth_ar = paste0(
+            "fsp_slct_500_nrml_br_",
+            "4x4_col_a140_m100_x2_d2.pdf"
         ),
         comparison = paste0(
             "fsp_slct_500_nrml_T_",
@@ -1206,7 +1210,7 @@ plot_fsp_figure <- function(
     pcex = 0.5
 ) {
 
-    bandwidth <- objt$figure == "bandwidth"
+    bandwidth <- objt$figure %in% c("bandwidth", "bandwidth_ar")
 
     ncur <- if (bandwidth) 8L else 4L
 
@@ -1388,6 +1392,7 @@ generate_fsp_figures <- function(
 
     figures <- c(
         "bandwidth",
+        "bandwidth_ar",
         "comparison",
         "comparison_ar"
     )
