@@ -1,0 +1,44 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,longtable,graphicx,float}
+\usepackage[hidelinks]{hyperref}
+\title{Supplementary Simulation Results for\\ A Fixed-$b$ Perspective on the Phillips--Ouliaris Non-Cointegration $Z$-Tests}
+\author{Sebastian Veldhuis \and Martin Wagner}
+\date{}
+\newcommand{\figdir}{../../output/figures/supplementary}
+\newcommand{\tabledir}{../../output/tables/supplementary}
+\setlength{\tabcolsep}{4pt}
+\begin{document}
+\maketitle
+\tableofcontents
+\clearpage
+\section{Simulation Design and Presentation of Results}
+
+This supplement reports additional results from the simulations described in the paper. Critical value tables are provided in the separate critical value document. All simulation exercises consider both deterministic specifications: an intercept ($q=1$) and an intercept and a linear time trend ($q=2$).
+
+\subsection{Local Asymptotic Power}
+
+The local asymptotic power simulations are based on 5,000 replications, using 1,000 increments to approximate the Wiener processes. We consider $n\in\{1,2,3,4\}$ integrated regressors, $\rho^2\in\{0,0.9\}$, $c=0,2.5,\dotsc,100$, the Bartlett (Ba) and quadratic spectral (QS) kernels and bandwidth fractions $b\in\{0.02,0.1,0.5,1\}$. Power is calculated for the modified PO statistics and the corresponding Dickey--Fuller (DF) statistics using simulated critical values obtained under the null hypothesis with $\rho^2=0$.
+
+\subsection{Finite Sample Simulations}
+
+The finite sample simulations are based on 5,000 replications with $n=2$ integrated regressors and sample size $T=500$. As in Section 3 of the paper, the stationary processes are generated according to
+\begin{align*}
+w_t &= \phi w_{t-1}+\varepsilon_t+\varphi\varepsilon_{t-1},\\
+\varepsilon_t &= e_{t,1}+\psi(e_{t,2}+e_{t,3}),\\
+v_{t,i} &= e_{t,i+1}+0.5e_{t-1,i+1},\qquad i=1,2.
+\end{align*}
+The innovations $e_{t,i}$, $t=1,\dotsc,T$, $i=1,2,3$, are independent standard normally distributed random variables. Initial values are set to $e_{0,2}=e_{0,3}=w_0=\varepsilon_0=u_0=0$ and $X_0^0=0_2$. We consider all combinations of $\phi,\varphi\in\{-0.4,0,0.4\}$ and $\psi\in\{0,0.9\}$. The parameters $\phi$ and $\varphi$ govern the serial correlation properties of $w_t$, whereas $\psi$ governs the degree of endogeneity of the integrated regressors. For this data generating process, $\rho^2=2\psi^2/(1+2\psi^2)$.
+
+Empirical null rejection frequencies are calculated for $b=0.02,0.04,\dotsc,1$. Finite sample power is calculated for $b\in\{0.02,0.1,0.5,1\}$ and $\alpha=1,0.995,\dotsc,0.8$, corresponding to $c=0,2.5,\dotsc,100$ via $\alpha=1-c/T$. Both exercises use the Bartlett and quadratic spectral kernels. Empirical null rejection frequencies and finite sample power are calculated using simulated conventional asymptotic critical values for the original PO statistics and simulated fixed-$b$ asymptotic critical values for the modified PO statistics. The former do not depend on the kernel or bandwidth fraction, whereas the latter do. Size-adjusted finite sample power is calculated using the empirical critical values obtained from the corresponding null simulations for each data generating process and statistic configuration.
+
+\subsection{Presentation of Results}
+
+All figures report rejection frequencies at the 5\% nominal significance level. PO and Fb denote the original and modified PO statistics, respectively. The four panels of each empirical null rejection figure share a vertical scale adapted to the maximum rejection frequency for the respective data generating process, with a minimum upper bound of 0.1. Consequently, vertical scales may differ across figures. Power figures use the interval $[0,1]$. The horizontal reference line indicates the nominal significance level.
+
+The numerical tables report rejection frequencies at nominal significance levels of 1\%, 2.5\%, 5\% and 10\%. We report selected grid points: $b\in\{0.02,0.1,0.5,1\}$ for empirical null rejection frequencies, and $c\in\{0,10,25,50,100\}$ and $b\in\{0.02,0.1,0.5,1\}$ for power. For finite sample power, the selected alternatives are reported as $\alpha=1-c/T$. The tables compare the original and modified PO statistics for the finite sample simulations and the DF and modified PO statistics for the local asymptotic power simulations. Dashes indicate inapplicable configurations. The complete numerical grids are provided in the accompanying CSV files.
+
+For a nominal significance level $p$, simulated critical values are obtained as the $\lfloor Rp\rfloor$-th order statistic of the corresponding $R$ simulated null statistics. Rejection occurs when the test statistic is strictly smaller than the critical value. Thus, when rejection frequencies are evaluated on the same $R=5,000$ null replications used for calibration and there are no ties at the critical value, the rejection frequency is $(\lfloor Rp\rfloor-1)/R$. This explains the values 0.0098, 0.0248, 0.0498 and 0.0998 in the local asymptotic power tables at $c=0$ and $\rho^2=0$ and in the size-adjusted finite sample power tables at $\alpha=1$.
+\clearpage
+\IfFileExists{\tabledir/contents.tex}{\input{\tabledir/contents.tex}}{\PackageError{supplementary_material}{Generated results missing}{Run code/scripts/09_supplementary_material.R from the repository root first.}}
+\end{document}

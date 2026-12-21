@@ -97,3 +97,9 @@ The figure verification script `code/tests/test_simulation_figures.R` checks the
 ## Contact
 
 Sebastian Veldhuis (sebvellu@outlook.com)
+
+## Supplementary simulation results
+
+From the repository root, run `source("code/scripts/09_supplementary_material.R")` after the aggregated critical values and rejection frequencies have been generated or restored. Raw simulation blocks are not required. The script generates 124 four-panel PDF figures, 124 selected-grid LaTeX table fragments, four complete numerical CSV files and a manifest in `output/figures/supplementary/` and `output/tables/supplementary/`. Compile the consolidated document from `latex/supplementary_material/` with `latexmk -pdf supplementary_material.tex`. The existing 14 paper figures and critical value tables are unaffected. The supplementary tables report all four significance levels; the CSV files retain every simulated grid point.
+
+After generation, run `source("code/tests/test_supplementary_material.R")` from the repository root. The supplementary figures use a common DGP-specific vertical scale for the four ENR panels and a fixed unit interval for power. Printed tables retain the selected grid and place the two test variants side by side; the complete CSV grids are unchanged.

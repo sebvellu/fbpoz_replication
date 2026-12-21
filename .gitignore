@@ -32,3 +32,5 @@ latex/**/*.pdf
 
 # Generated figures
 output/figures/**/*.pdf
+# Generated supplementary numerical results and fragments
+output/tables/supplementary/
