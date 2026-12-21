@@ -5,6 +5,20 @@
 
 
 # -----------------------------------------------------------------------------
+# 0. Format the squared multiple correlation coefficient
+# -----------------------------------------------------------------------------
+
+format_rho2 <- function(rho2) {
+
+    return(
+        as.character(
+            round(rho2, 3L)
+        )
+    )
+}
+
+
+# -----------------------------------------------------------------------------
 # 1. Select a rejection frequency curve
 # -----------------------------------------------------------------------------
 
@@ -246,14 +260,23 @@ enr_panel_title <- function(
         )
     }
 
+    # The Greek letters are given as Unicode characters
+    # to match the paper's notation: the AR coefficient
+    # \phi is the stroked phi (U+03D5) and the MA
+    # coefficient \varphi is the curly phi (U+03C6).
+    # The plotmath symbols phi and varphi map to the
+    # opposite glyphs in common fonts.
+
     return(
         substitute(
             paste(
-                phi == a,
+                ar == a,
                 ", ",
-                varphi == m
+                ma == m
             ),
             list(
+                ar = "\u03d5",
+                ma = "\u03c6",
                 a = spec$arcf,
                 m = spec$macf
             )
@@ -323,12 +346,15 @@ plot_enr_figure <- function(
         )
     }
 
-    grDevices::pdf(
-        file = file,
+    # cairo_pdf() embeds the fonts, so that the Greek
+    # letters, in particular phi and varphi, are
+    # rendered as intended by every PDF viewer.
+
+    grDevices::cairo_pdf(
+        filename = file,
         width = width,
         height = height,
-        family = "Helvetica",
-        useDingbats = FALSE
+        family = "Helvetica"
     )
 
     on.exit(
@@ -548,10 +574,19 @@ prepare_lap_figure <- function(
 
     } else {
 
+        # Values of rho2 as stored by the LAP simulation.
+
+        rho2 <- sort(unique(freq$rho2))
+
+        stopifnot(
+            length(rho2) == 2L,
+            rho2[1L] == 0
+        )
+
         curves <- expand.grid(
             bfrc = bfrc,
             xnum = 2L,
-            rho2 = c(0, 0.9),
+            rho2 = rho2,
             KEEP.OUT.ATTRS = FALSE
         )
     }
@@ -669,7 +704,7 @@ lap_legend_labels <- function(objt) {
                 paste(b == bb, ", ", rho^2 == rr),
                 list(
                     bb = curves$bfrc[k],
-                    rr = curves$rho2[k]
+                    rr = format_rho2(curves$rho2[k])
                 )
             )
         }
@@ -734,12 +769,15 @@ plot_lap_figure <- function(
         )
     }
 
-    grDevices::pdf(
-        file = file,
+    # cairo_pdf() embeds the fonts, so that the Greek
+    # letters, in particular phi and varphi, are
+    # rendered as intended by every PDF viewer.
+
+    grDevices::cairo_pdf(
+        filename = file,
         width = width,
         height = height,
-        family = "Helvetica",
-        useDingbats = FALSE
+        family = "Helvetica"
     )
 
     on.exit(
@@ -1188,12 +1226,15 @@ plot_fsp_figure <- function(
         )
     }
 
-    grDevices::pdf(
-        file = file,
+    # cairo_pdf() embeds the fonts, so that the Greek
+    # letters, in particular phi and varphi, are
+    # rendered as intended by every PDF viewer.
+
+    grDevices::cairo_pdf(
+        filename = file,
         width = width,
         height = height,
-        family = "Helvetica",
-        useDingbats = FALSE
+        family = "Helvetica"
     )
 
     on.exit(

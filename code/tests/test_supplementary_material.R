@@ -10,7 +10,10 @@ root <- "output/tables/supplementary"
 probs <- c("rf_01", "rf_025", "rf_05", "rf_10")
 sets <- setNames(lapply(c("lap", "enr", "fsp", "adjusted"), function(k)
     read.csv(file.path(root, paste0(k, ".csv")))), c("lap", "enr", "fsp", "adjusted"))
-stopifnot(identical(unname(vapply(sets, nrow, integer(1))), c(11808L, 14400L, 47232L, 47232L)))
+stopifnot(identical(unname(vapply(sets, nrow, integer(1))), c(11808L, 11200L, 36736L, 36736L)))
+# The designs with arcf = -macf != 0 duplicate the white noise design and are excluded.
+for (k in c("enr", "fsp", "adjusted")) stopifnot(!any(sets[[k]]$arcf != 0 & sets[[k]]$arcf == -sets[[k]]$macf),
+    nrow(unique(sets[[k]][, c("arcf", "macf")])) == 7L)
 for (k in names(sets)) {
     d <- sets[[k]]
     size <- metadata[[k]]$config$simulation$size
@@ -43,10 +46,14 @@ for (k in names(sets)) {
 }
 keys <- c("xnum", "dnum", "psi", "arcf", "macf", "macv", "cval", "type", "stat", "krnl", "bfrc")
 a <- merge(subset(sets$fsp, cval == 0), sets$enr, by = keys)
-stopifnot(nrow(a) == 1152L, all(as.matrix(a[, paste0(probs, ".x")]) == as.matrix(a[, paste0(probs, ".y")])))
+stopifnot(nrow(a) == 896L, all(as.matrix(a[, paste0(probs, ".x")]) == as.matrix(a[, paste0(probs, ".y")])))
 for (d in list(subset(sets$lap, cval == 0 & rho2 == 0), subset(sets$adjusted, cval == 0)))
     stopifnot(all(sweep(as.matrix(d[, probs]), 2, c(.0098, .0248, .0498, .0998), "-") == 0))
+# At c = 0 and rho2 > 0 the statistics coincide with those at rho2 = 0 up to
+# floating-point rounding, so each frequency is (floor(Rp) - 1) / R or floor(Rp) / R.
+d <- as.matrix(subset(sets$lap, cval == 0 & rho2 > 0)[, probs])
+stopifnot(all(sweep(d, 2, c(.0098, .0248, .0498, .0998), "-") == 0 | sweep(d, 2, c(.01, .025, .05, .1), "-") == 0))
 m <- read.csv(file.path(root, "manifest.csv"))
-stopifnot(nrow(m) == 124L, !anyDuplicated(m$id), all(file.exists(c(m$figure, m$table))))
+stopifnot(nrow(m) == 100L, !anyDuplicated(m$id), all(file.exists(c(m$figure, m$table))))
 stopifnot(all(m$selected_rows == c(lap = 90L, enr = 32L, fsp = 160L, adjusted = 160L)[m$kind]))
 cat("Supplementary material checks passed.\n")

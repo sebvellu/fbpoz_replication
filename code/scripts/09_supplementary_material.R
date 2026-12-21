@@ -1,7 +1,6 @@
-# Run from repository root; no raw blocks required.
-
+# Generate the supplementary figures, table fragments, CSV files and manifest.
 #
-# Run from the repository root.
+# Run from the repository root. Only the aggregated results are required.
 
 source("code/R/simulation_utils.R")
 source("code/R/simulation_results.R")
@@ -77,14 +76,16 @@ source("code/R/supplementary_tables.R")
 figdir <- "output/figures/supplementary"
 tabdir <- "output/tables/supplementary"
 for (d in c(figdir, tabdir)) dir.create(d, recursive = TRUE, showWarnings = FALSE)
-sets <- list(lap = rf_lap, enr = rf_enr,
-    fsp = rf_fsp[rf_fsp$calibration == "asymptotic", , drop = FALSE],
-    adjusted = rf_fsp[rf_fsp$calibration == "size_adjusted", , drop = FALSE])
+# The designs with arcf = -macf != 0 reproduce the white noise design and
+# are excluded (see distinct_arma_designs()).
+sets <- list(lap = rf_lap, enr = distinct_arma_designs(rf_enr),
+    fsp = distinct_arma_designs(rf_fsp[rf_fsp$calibration == "asymptotic", , drop = FALSE]),
+    adjusted = distinct_arma_designs(rf_fsp[rf_fsp$calibration == "size_adjusted", , drop = FALSE]))
 metadata <- list(lap = meta_lap, enr = meta_enr, fsp = meta_fsp, adjusted = meta_fsp)
 headings <- c(lap = "Local asymptotic power", enr = "Empirical null rejection frequencies",
               fsp = "Finite-sample power", adjusted = "Size-adjusted finite-sample power")
-expected <- c(lap = 16L, enr = 36L, fsp = 36L, adjusted = 36L)
-expected_rows <- c(lap = 11808L, enr = 14400L, fsp = 47232L, adjusted = 47232L)
+expected <- c(lap = 16L, enr = 28L, fsp = 28L, adjusted = 28L)
+expected_rows <- c(lap = 11808L, enr = 11200L, fsp = 36736L, adjusted = 36736L)
 body <- character(); tables <- character(); manifest <- list()
 for (kind in names(sets)) {
     freq <- sets[[kind]]
@@ -109,7 +110,7 @@ for (kind in names(sets)) {
         covered <- covered + nrow(d)
         stem <- sprintf("%s_%02d", kind, i)
         det <- if (group$dnum == 1L) "intercept" else "intercept~+~linear trend"
-        desc <- if (kind == "lap") sprintf("%s, $n=%d$, $\\rho^2=%g$", det, group$xnum, group$rho2) else
+        desc <- if (kind == "lap") sprintf("%s, $n=%d$, $\\rho^2=%s$", det, group$xnum, format_rho2(group$rho2)) else
             sprintf("%s, $\\psi=%g$, $\\phi=%g$, $\\varphi=%g$", det, group$psi, group$arcf, group$macf)
         caption <- paste(headings[[kind]], desc, sep = ", ")
         f <- file.path(figdir, paste0(stem, ".pdf"))
