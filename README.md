@@ -145,7 +145,7 @@ The finite sample simulations cover all combinations of the AR and MA coefficien
 
 The local asymptotic power simulations use `rho2 = 2 * 0.9^2 / (1 + 2 * 0.9^2) ≈ 0.618`, the squared multiple correlation coefficient of the finite sample designs with `psi = 0.9`.
 
-The figures are written with `cairo_pdf()`, which embeds the fonts. The figure scripts should be run in a UTF-8 locale, because some panel titles use Unicode Greek letters to match the paper's notation (stroked phi for the AR coefficient, curly phi for the MA coefficient).
+`08_figures.R` and `09_supplementary_material.R` embed the fonts in the PDF figures with `grDevices::embedFonts()`, which requires Ghostscript (for example `brew install ghostscript` on macOS).
 
 The figures report rejection frequencies at the 5% nominal significance level. The numerical tables report rejection frequencies at all four nominal significance levels (1%, 2.5%, 5%, and 10%) for selected grid points. The accompanying CSV files contain the results for the complete simulation grids.
 

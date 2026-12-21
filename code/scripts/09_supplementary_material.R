@@ -131,4 +131,6 @@ for (kind in names(sets)) {
 writeLines(c(body, "\\section{Numerical results}", tables), file.path(tabdir, "contents.tex"))
 manifest <- do.call(rbind, manifest)
 write.csv(manifest, file.path(tabdir, "manifest.csv"), row.names = FALSE)
+# Embed the fonts (requires Ghostscript), so that phi and varphi render correctly in every viewer.
+for (f in list.files("output/figures/supplementary", "\\.pdf$", full.names = TRUE)) grDevices::embedFonts(f, options = "-dPDFSETTINGS=/prepress")
 cat(sprintf("Supplementary material generated: %d figures and %d table fragments.\n", length(unique(manifest$figure)), length(unique(manifest$table))))

@@ -151,4 +151,7 @@ stopifnot(
 
 cat("\nFSP figures generated successfully.\n")
 
+# Embed the fonts (requires Ghostscript), so that phi and varphi render correctly in every viewer.
+for (f in list.files("output/figures", "\\.pdf$", full.names = TRUE)) grDevices::embedFonts(f, options = "-dPDFSETTINGS=/prepress")
+
 cat("\nAll simulation figures generated successfully.\n")
