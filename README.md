@@ -167,7 +167,7 @@ The figure verification script
 source("code/tests/test_simulation_figures.R")
 ```
 
-checks the numerical figure data and PDF generation for both deterministic specifications using the aggregated rejection frequencies.
+checks the numerical figure data and PDF generation for both deterministic specifications using the aggregated rejection frequencies, and that all fonts are embedded in the figures.
 
 The supplementary material verification script
 
@@ -175,7 +175,7 @@ The supplementary material verification script
 source("code/tests/test_supplementary_material.R")
 ```
 
-checks the supplementary numerical results and generated output.
+checks the supplementary numerical results and generated output, including the embedded fonts in the supplementary figures.
 
 Both scripts are intended to be executed from the repository root after generating the corresponding output.
 
