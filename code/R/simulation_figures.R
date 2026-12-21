@@ -1419,3 +1419,19 @@ generate_fsp_figures <- function(
 
     invisible(files)
 }
+
+
+# -----------------------------------------------------------------------------
+# Check that all fonts of a PDF figure are embedded
+# -----------------------------------------------------------------------------
+
+pdf_fonts_embedded <- function(file) {
+
+    x <- readBin(file, "raw", file.size(file))
+
+    s <- rawToChar(x[x != as.raw(0L)])
+
+    count <- function(p) sum(gregexpr(p, s, useBytes = TRUE)[[1L]] > 0L)
+
+    return(count("/BaseFont") > 0L && count("/FontFile") >= count("/BaseFont"))
+}

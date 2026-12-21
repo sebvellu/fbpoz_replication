@@ -56,4 +56,6 @@ stopifnot(all(sweep(d, 2, c(.0098, .0248, .0498, .0998), "-") == 0 | sweep(d, 2,
 m <- read.csv(file.path(root, "manifest.csv"))
 stopifnot(nrow(m) == 100L, !anyDuplicated(m$id), all(file.exists(c(m$figure, m$table))))
 stopifnot(all(m$selected_rows == c(lap = 90L, enr = 32L, fsp = 160L, adjusted = 160L)[m$kind]))
+# All fonts must be embedded (09_supplementary_material.R embeds them with Ghostscript).
+stopifnot(all(vapply(m$figure, pdf_fonts_embedded, logical(1L))))
 cat("Supplementary material checks passed.\n")

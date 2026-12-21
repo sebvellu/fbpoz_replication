@@ -8,6 +8,8 @@ source("code/R/critical_values.R")
 source("code/R/rejection_frequencies.R")
 source("code/R/simulation_figures.R")
 
+if (!nzchar(tools::find_gs_cmd())) stop("Ghostscript is required to embed the fonts in the figures. Install it (see README) or set R_GSCMD.")
+
 
 
 meta_cv <- load_simulation_metadata(

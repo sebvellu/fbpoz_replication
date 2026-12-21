@@ -845,4 +845,14 @@ unlink(
 
 cat("\nAll FSP figure tests passed.\n")
 
+# All fonts must be embedded (08_figures.R embeds them with Ghostscript).
+
+stopifnot(
+    all(vapply(
+        list.files("output/figures", "\\.pdf$", full.names = TRUE),
+        pdf_fonts_embedded,
+        logical(1L)
+    ))
+)
+
 cat("\nAll simulation figure tests passed.\n")
