@@ -562,6 +562,7 @@ stopifnot(
 
 figures <- c(
     "bandwidth",
+    "bandwidth_ar",
     "comparison",
     "comparison_ar"
 )
@@ -576,7 +577,7 @@ for (dnum in c(1L, 2L)) {
         )
 
         ncur <- if (
-            figure == "bandwidth"
+            figure %in% c("bandwidth", "bandwidth_ar")
         ) 8L else 4L
 
         stopifnot(
@@ -599,7 +600,7 @@ for (dnum in c(1L, 2L)) {
             )
         )
 
-        if (figure == "bandwidth") {
+        if (figure %in% c("bandwidth", "bandwidth_ar")) {
 
             stopifnot(
                 all(objt$curves$type == "modified"),
@@ -624,7 +625,7 @@ for (dnum in c(1L, 2L)) {
             all(objt$panels$macf == 0),
             all(
                 objt$panels$arcf ==
-                    if (figure == "comparison_ar") 0.4 else 0
+                    if (figure %in% c("bandwidth_ar", "comparison_ar")) 0.4 else 0
             )
         )
 
@@ -798,8 +799,8 @@ expected <- unlist(
 
 stopifnot(
     identical(files, expected),
-    sum(endsWith(files, "_d1.pdf")) == 3L,
-    sum(endsWith(files, "_d2.pdf")) == 3L
+    sum(endsWith(files, "_d1.pdf")) == 4L,
+    sum(endsWith(files, "_d2.pdf")) == 4L
 )
 
 for (figure in figures) {
@@ -824,7 +825,7 @@ for (bad in list(0L, 3L, NA_integer_, integer(0), c(1L, 2L))) {
 }
 
 stopifnot(
-    length(files) == 6L,
+    length(files) == 8L,
     !anyDuplicated(files),
     all(file.exists(files)),
     all(file.info(files)$size > 0)
