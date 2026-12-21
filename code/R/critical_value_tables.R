@@ -353,7 +353,7 @@ critical_value_table_filename <- function(
     krnl,
     dnum,
     xnum,
-    output_dir = "output/tables"
+    output_dir = "output/tables/critical_values"
 ) {
 
     stopifnot(
@@ -396,7 +396,7 @@ critical_value_table_filename <- function(
 generate_critical_value_tables <- function(
     cv,
     meta,
-    output_dir = "output/tables",
+    output_dir = "output/tables/critical_values",
     digits = 4L,
     ncols = 10L,
     verbose = TRUE

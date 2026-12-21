@@ -12,10 +12,10 @@ Sebastian Veldhuis and Martin Wagner
 - `code/config/`: Simulation configurations.
 - `code/scripts/`: Simulation and postprocessing scripts.
 - `code/tests/`: Numerical verification, implementation checks, and computational benchmarks.
-- `latex/`: LaTeX source for compiling the critical value tables.
+- `latex/critical_values/`: Standalone LaTeX document for the critical value tables.
 - `output/rds/`: Numerical simulation output.
 - `output/figures/`: Generated PDF figures.
-- `output/tables/`: Generated LaTeX table fragments.
+- `output/tables/critical_values/`: Generated critical value table fragments.
 
 ## Dependencies
 
@@ -67,7 +67,8 @@ source("code/scripts/08_figures.R")
 
 These scripts calculate empirical critical values and rejection frequencies and generate the LaTeX table fragments and PDF figures.
 
-The critical value tables can subsequently be compiled using `latex/critical_values.tex`.
+The critical value tables can subsequently be compiled using `latex/critical_values/critical_values.tex`.
+Compile from the document directory, e.g. `cd latex/critical_values` followed by `latexmk -pdf critical_values.tex`. If the aggregated critical values and metadata are available, `07_tables.R` can be run without raw simulation blocks.
 
 ### Computational requirements
 

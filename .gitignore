@@ -28,7 +28,7 @@ renv/staging/
 *.synctex.gz
 
 # Compiled LaTeX documents
-latex/*.pdf
+latex/**/*.pdf
 
 # Generated figures
-output/figures/*.pdf
+output/figures/**/*.pdf

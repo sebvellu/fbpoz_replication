@@ -242,7 +242,7 @@ stopifnot(
             xnum = 2L
         ),
         file.path(
-            "output/tables",
+            "output/tables/critical_values",
             "cv_fixb_zcfm_ba_d1_x2.tex"
         )
     ),
@@ -254,7 +254,7 @@ stopifnot(
             xnum = 5L
         ),
         file.path(
-            "output/tables",
+            "output/tables/critical_values",
             "cv_fixb_ztsm_qs_d2_x5.tex"
         )
     )

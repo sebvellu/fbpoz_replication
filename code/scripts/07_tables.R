@@ -14,7 +14,8 @@ source("code/R/critical_value_tables.R")
 # -----------------------------------------------------------------------------
 
 meta <- load_simulation_metadata(
-    "output/rds/cv"
+    "output/rds/cv",
+    complete = FALSE
 )
 
 cv <- load_critical_values(meta)
@@ -27,7 +28,7 @@ cv <- load_critical_values(meta)
 files <- generate_critical_value_tables(
     cv = cv,
     meta = meta,
-    output_dir = "output/tables",
+    output_dir = "output/tables/critical_values",
     digits = 4L,
     ncols = 10L,
     verbose = TRUE
