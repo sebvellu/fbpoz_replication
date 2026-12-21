@@ -64,8 +64,7 @@ supplementary_panel <- function(freq, kind, stat, krnl, prob = "rf_05") {
 }
 
 supplementary_plot <- function(freq, kind, file, lgth) {
-    # cairo_pdf() embeds the fonts (correct phi and varphi glyphs in every viewer).
-    grDevices::cairo_pdf(file, width = 7.5, height = 7.2)
+    grDevices::pdf(file, width = 7.5, height = 7.2, useDingbats = FALSE)
     on.exit(grDevices::dev.off())
     graphics::layout(matrix(c(1, 2, 3, 4, 5, 5), ncol = 2, byrow = TRUE), heights = c(1, 1, 0.25))
     graphics::par(mar = c(4, 4, 2.5, 1))

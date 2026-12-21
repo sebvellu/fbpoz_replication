@@ -260,23 +260,14 @@ enr_panel_title <- function(
         )
     }
 
-    # The Greek letters are given as Unicode characters
-    # to match the paper's notation: the AR coefficient
-    # \phi is the stroked phi (U+03D5) and the MA
-    # coefficient \varphi is the curly phi (U+03C6).
-    # The plotmath symbols phi and varphi map to the
-    # opposite glyphs in common fonts.
-
     return(
         substitute(
             paste(
-                ar == a,
+                phi == a,
                 ", ",
-                ma == m
+                varphi == m
             ),
             list(
-                ar = "\u03d5",
-                ma = "\u03c6",
                 a = spec$arcf,
                 m = spec$macf
             )
@@ -346,15 +337,12 @@ plot_enr_figure <- function(
         )
     }
 
-    # cairo_pdf() embeds the fonts, so that the Greek
-    # letters, in particular phi and varphi, are
-    # rendered as intended by every PDF viewer.
-
-    grDevices::cairo_pdf(
-        filename = file,
+    grDevices::pdf(
+        file = file,
         width = width,
         height = height,
-        family = "Helvetica"
+        family = "Helvetica",
+        useDingbats = FALSE
     )
 
     on.exit(
@@ -769,15 +757,12 @@ plot_lap_figure <- function(
         )
     }
 
-    # cairo_pdf() embeds the fonts, so that the Greek
-    # letters, in particular phi and varphi, are
-    # rendered as intended by every PDF viewer.
-
-    grDevices::cairo_pdf(
-        filename = file,
+    grDevices::pdf(
+        file = file,
         width = width,
         height = height,
-        family = "Helvetica"
+        family = "Helvetica",
+        useDingbats = FALSE
     )
 
     on.exit(
@@ -1230,15 +1215,12 @@ plot_fsp_figure <- function(
         )
     }
 
-    # cairo_pdf() embeds the fonts, so that the Greek
-    # letters, in particular phi and varphi, are
-    # rendered as intended by every PDF viewer.
-
-    grDevices::cairo_pdf(
-        filename = file,
+    grDevices::pdf(
+        file = file,
         width = width,
         height = height,
-        family = "Helvetica"
+        family = "Helvetica",
+        useDingbats = FALSE
     )
 
     on.exit(
