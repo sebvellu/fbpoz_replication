@@ -88,9 +88,15 @@ fractions $b\in\{0.02,0.04,\ldots,1\}$.
 
 The deterministic specifications are no deterministic
 regressors, an intercept, and an intercept and a linear
-time trend, with the deterministic components removed
+time trend. The deterministic components are removed
 by OLS in the cointegrating regression, jointly with
-the integrated regressors (1-step detrending).
+the integrated regressors, and the statistics are
+computed from the resulting residuals without
+deterministic regressors in the autoregression. For
+$n=0$, this is the two-step detrending approach of
+Vogelsang and Wagner (2013, Section~2.2).\footnote{Vogelsang, T.~J. and Wagner, M.\ (2013).
+A fixed-$b$ perspective on the Phillips--Perron unit root
+tests. \emph{Econometric Theory} 29(3), 609--628.}
 
 The empirical null rejection frequencies and finite
 sample power reported in Section~3 of the paper and in
@@ -108,10 +114,7 @@ asymptotic power simulation itself.
 For $n=0$ and $b=0.02$, the critical values for the
 Bartlett and quadratic spectral kernels agree with
 those reported in Table~1 of Vogelsang and Wagner
-(2013)\footnote{Vogelsang, T.~J. and Wagner, M.\ (2013).
-A fixed-$b$ perspective on the Phillips--Perron unit root
-tests. \emph{Econometric Theory} 29(3), 609--628.}
-for 1-step detrending, up to simulation error.
+(2013) for two-step detrending, up to simulation error.
 
 \tableofcontents
 
