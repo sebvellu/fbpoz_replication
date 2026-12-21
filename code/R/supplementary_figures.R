@@ -1,4 +1,28 @@
 # Comprehensive supplementary plots from validated aggregate results.
+
+# Remove the finite sample designs with arcf = -macf != 0.
+#
+# With zero initial values, w[t] = arcf * w[t - 1] + eps[t] + macf * eps[t - 1]
+# reduces to w[t] = eps[t] when macf = -arcf. Because common random numbers
+# are used across designs, these designs reproduce the white noise design
+# (arcf = macf = 0) exactly. The function verifies this and returns the
+# 7 distinct serial correlation designs.
+distinct_arma_designs <- function(freq) {
+    if (!all(c("arcf", "macf") %in% names(freq))) return(freq)
+    drop <- freq$arcf != 0 & freq$arcf == -freq$macf
+    keys <- setdiff(names(freq), c("column", "scenario", "statistic", "arcf", "macf",
+                                   "rf_01", "rf_025", "rf_05", "rf_10"))
+    probs <- c("rf_01", "rf_025", "rf_05", "rf_10")
+    white <- freq[freq$arcf == 0 & freq$macf == 0, c(keys, probs), drop = FALSE]
+    for (a in unique(freq$arcf[drop])) {
+        dup <- freq[drop & freq$arcf == a, c(keys, probs), drop = FALSE]
+        m <- merge(dup, white, by = keys)
+        stopifnot(nrow(m) == nrow(dup),
+            all(as.matrix(m[, paste0(probs, ".x")]) == as.matrix(m[, paste0(probs, ".y")])))
+    }
+    freq[!drop, , drop = FALSE]
+}
+
 supplementary_groups <- function(freq, kind) {
     vars <- if (kind == "lap") c("dnum", "xnum", "rho2") else
         c("dnum", "xnum", "psi", "arcf", "macf", "macv")
@@ -40,7 +64,8 @@ supplementary_panel <- function(freq, kind, stat, krnl, prob = "rf_05") {
 }
 
 supplementary_plot <- function(freq, kind, file, lgth) {
-    grDevices::pdf(file, width = 7.5, height = 7.2, useDingbats = FALSE)
+    # cairo_pdf() embeds the fonts (correct phi and varphi glyphs in every viewer).
+    grDevices::cairo_pdf(file, width = 7.5, height = 7.2)
     on.exit(grDevices::dev.off())
     graphics::layout(matrix(c(1, 2, 3, 4, 5, 5), ncol = 2, byrow = TRUE), heights = c(1, 1, 0.25))
     graphics::par(mar = c(4, 4, 2.5, 1))

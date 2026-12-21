@@ -130,16 +130,22 @@ All seven figure designs are generated for both deterministic specifications, in
 The supplementary material generation script `09_supplementary_material.R` produces:
 
 - 16 local asymptotic power figures.
-- 36 empirical null rejection frequency figures.
-- 36 finite sample power figures.
-- 36 size-adjusted finite sample power figures.
-- 124 LaTeX table fragments comprising 248 numbered tables.
+- 28 empirical null rejection frequency figures.
+- 28 finite sample power figures.
+- 28 size-adjusted finite sample power figures.
+- 100 LaTeX table fragments comprising 200 numbered tables.
 - Four CSV files containing the complete numerical grids.
 - A manifest linking simulation configurations to the generated output.
 
 The supplementary figures are stored in `output/figures/supplementary/`, and the supplementary table fragments, CSV files, and manifest are stored in `output/tables/supplementary/`.
 
 The consolidated supplementary document is located in `latex/supplementary_material/`.
+
+The finite sample simulations cover all combinations of the AR and MA coefficients in `{-0.4, 0, 0.4}`. The two designs with `macf = -arcf != 0` reduce to white noise and, because common random numbers are used, reproduce the white noise design exactly. `09_supplementary_material.R` verifies this and excludes them, so the supplementary material reports 7 distinct serial correlation designs for each value of the endogeneity parameter.
+
+The local asymptotic power simulations use `rho2 = 2 * 0.9^2 / (1 + 2 * 0.9^2) ≈ 0.618`, the squared multiple correlation coefficient of the finite sample designs with `psi = 0.9`.
+
+The figures are written with `cairo_pdf()`, which embeds the fonts. The figure scripts should be run in a UTF-8 locale, because some panel titles use Unicode Greek letters to match the paper's notation (stroked phi for the AR coefficient, curly phi for the MA coefficient).
 
 The figures report rejection frequencies at the 5% nominal significance level. The numerical tables report rejection frequencies at all four nominal significance levels (1%, 2.5%, 5%, and 10%) for selected grid points. The accompanying CSV files contain the results for the complete simulation grids.
 

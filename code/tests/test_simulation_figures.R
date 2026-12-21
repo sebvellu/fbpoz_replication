@@ -315,7 +315,7 @@ for (dnum in c(1L, 2L)) {
                 all(objt$curves$xnum == 2L),
                 identical(
                     sort(unique(objt$curves$rho2)),
-                    c(0, 0.9)
+                    c(0, 2 * 0.9^2 / (1 + 2 * 0.9^2))
                 )
             )
         }
