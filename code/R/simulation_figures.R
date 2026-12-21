@@ -1429,9 +1429,34 @@ pdf_fonts_embedded <- function(file) {
 
     x <- readBin(file, "raw", file.size(file))
 
-    s <- rawToChar(x[x != as.raw(0L)])
+    # Also search the inflated streams, which may contain the
+    # font objects (object streams, e.g. Ghostscript 10.08).
 
-    count <- function(p) sum(gregexpr(p, s, useBytes = TRUE)[[1L]] > 0L)
+    beg <- grepRaw("stream\n", x, all = TRUE, fixed = TRUE)
+
+    end <- grepRaw("endstream", x, all = TRUE, fixed = TRUE)
+
+    txt <- list(x)
+
+    for (b in setdiff(beg, end + 3L)) {
+
+        e <- end[end > b][1L]
+
+        if (is.na(e)) next
+
+        z <- tryCatch(
+            memDecompress(x[(b + 7L):(e - 1L)], "gzip"),
+            error = function(err) NULL
+        )
+
+        if (!is.null(z)) txt[[length(txt) + 1L]] <- z
+    }
+
+    count <- function(p) sum(vapply(
+        txt,
+        function(r) length(grepRaw(p, r, all = TRUE, fixed = TRUE)),
+        integer(1L)
+    ))
 
     return(count("/BaseFont") > 0L && count("/FontFile") >= count("/BaseFont"))
 }
