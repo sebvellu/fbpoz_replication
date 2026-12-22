@@ -149,10 +149,12 @@ paper_critical_value_latex <- function(vals, digits = 2L) {
             " \\\\"
         ),
         "\\midrule",
-        "\\multicolumn{9}{l}{Intercept} \\\\",
+        " & \\multicolumn{8}{c}{Intercept} \\\\",
+        "\\cmidrule(lr){2-9}",
         body[1:4],
         "\\midrule",
-        "\\multicolumn{9}{l}{Intercept~+~linear trend} \\\\",
+        " & \\multicolumn{8}{c}{Intercept~+~linear trend} \\\\",
+        "\\cmidrule(lr){2-9}",
         body[5:8],
         "\\bottomrule",
         "\\end{tabular}"
