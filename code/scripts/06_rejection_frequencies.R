@@ -1,5 +1,5 @@
 # Calculate rejection frequencies from the completed
-# LAP, ENR and FSP simulations.
+# LAP, ENR, FSP and CMP simulations.
 #
 # Run from the repository root.
 
@@ -11,64 +11,62 @@ source("code/R/rejection_frequencies.R")
 
 
 # -----------------------------------------------------------------------------
-# 1. Load simulation metadata
+# 1. Load reference critical values
 # -----------------------------------------------------------------------------
 
 meta_cv <- load_simulation_metadata(
     "output/rds/cv"
 )
 
-meta_lap <- load_simulation_metadata(
-    "output/rds/lap"
-)
-
-meta_enr <- load_simulation_metadata(
-    "output/rds/enr"
-)
-
-meta_fsp <- load_simulation_metadata(
-    "output/rds/fsp"
-)
-
-
-# -----------------------------------------------------------------------------
-# 2. Load reference critical values
-# -----------------------------------------------------------------------------
-
 cv_cv <- load_critical_values(meta_cv)
 
-cv_lap <- load_critical_values(meta_lap)
-
-cv_fsp <- load_critical_values(meta_fsp)
-
 
 # -----------------------------------------------------------------------------
-# 3. Define rejection frequency calculations
+# 2. Simulations
 # -----------------------------------------------------------------------------
 
-meta <- list(
-    lap = meta_lap,
-    enr = meta_enr,
-    fsp = meta_fsp
+# Simulation directories in output/rds. The results for
+# sample size 200 are stored in separate directories.
+
+simu <- c(
+    "lap",
+    "enr",
+    "fsp",
+    "cmp",
+    "enr_T200",
+    "fsp_T200",
+    "cmp_T200"
 )
 
-cv <- list(
 
-    lap = list(
-        lap_null = cv_lap
-    ),
+# -----------------------------------------------------------------------------
+# 3. Critical values of the rejection frequency calculations
+# -----------------------------------------------------------------------------
 
-    enr = list(
-        asymptotic = cv_cv
-    ),
+reference_critical_values <- function(meta, cv_dir) {
 
-    fsp = list(
-        asymptotic = cv_cv,
-        size_adjusted = cv_fsp
+    name <- meta$config$simulation$name
+
+    if (name == "enr") {
+
+        return(list(asymptotic = cv_cv))
+    }
+
+    cv <- load_critical_values(
+        meta,
+        output_dir = cv_dir
     )
-)
 
-output_dir <- "output/rds/rejection_frequencies"
+    if (name == "lap") {
+
+        return(list(lap_null = cv))
+    }
+
+    return(list(
+        asymptotic = cv_cv,
+        size_adjusted = cv
+    ))
+}
 
 t0 <- proc.time()[["elapsed"]]
 
@@ -77,7 +75,25 @@ t0 <- proc.time()[["elapsed"]]
 # 4. Calculate and store rejection frequencies
 # -----------------------------------------------------------------------------
 
-for (name in names(meta)) {
+for (item in simu) {
+
+    subdir <- if (endsWith(item, "_T200")) "/T200" else ""
+
+    output_dir <- paste0(
+        "output/rds/rejection_frequencies",
+        subdir
+    )
+
+    meta <- load_simulation_metadata(
+        file.path("output/rds", item)
+    )
+
+    name <- meta$config$simulation$name
+
+    cv <- reference_critical_values(
+        meta = meta,
+        cv_dir = paste0("output/rds/critical_values", subdir)
+    )
 
     file <- rejection_frequency_filename(
         name = name,
@@ -87,37 +103,37 @@ for (name in names(meta)) {
     if (file.exists(file)) {
 
         res <- load_rejection_frequencies(
-            meta = meta[[name]],
-            cv = cv[[name]],
+            meta = meta,
+            cv = cv,
             output_dir = output_dir
         )
 
         cat(
             "\nExisting rejection frequencies validated:",
-            toupper(name),
+            toupper(item),
             "\n"
         )
 
     } else {
 
         res <- calculate_rejection_frequencies(
-            meta = meta[[name]],
-            cv = cv[[name]],
+            meta = meta,
+            cv = cv,
             verbose = TRUE
         )
 
         save_rejection_frequencies(
             objt = res,
-            meta = meta[[name]],
-            cv = cv[[name]],
+            meta = meta,
+            cv = cv,
             output_dir = output_dir
         )
 
         stopifnot(
             identical(
                 load_rejection_frequencies(
-                    meta = meta[[name]],
-                    cv = cv[[name]],
+                    meta = meta,
+                    cv = cv,
                     output_dir = output_dir
                 ),
                 res
@@ -137,7 +153,7 @@ for (name in names(meta)) {
         "\n"
     )
 
-    rm(res)
+    rm(meta, cv, res)
 }
 
 

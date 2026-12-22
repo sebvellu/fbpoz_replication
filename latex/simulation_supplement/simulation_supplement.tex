@@ -24,7 +24,7 @@ Power is calculated for the modified PO statistics and for the residual-based Di
 
 \subsection{Finite Sample Simulations}\label{sec:finite}
 
-The finite sample simulations are based on 5,000 replications with $n=2$ integrated regressors and sample size $T=500$. As in Section~6 of the paper, the stationary processes are generated according to
+The finite sample simulations are based on 5,000 replications with $n=2$ integrated regressors and sample sizes $T=500$, as in the paper, and $T=200$. As in Section~6 of the paper, the stationary processes are generated according to
 \begin{align*}
 w_t &= \phi w_{t-1}+\varepsilon_t+\varphi\varepsilon_{t-1},\\
 \varepsilon_t &= e_{t,1}+\psi(e_{t,2}+e_{t,3}),\\
@@ -32,17 +32,54 @@ v_{t,i} &= e_{t,i+1}+0.5e_{t-1,i+1},\qquad i=1,2.
 \end{align*}
 The innovations $e_{t,i}$, $t=1,\dotsc,T$, $i=1,2,3$, are independent standard normally distributed random variables. Initial values are set to $e_{0,2}=e_{0,3}=w_0=\varepsilon_0=u_0=0$ and $X_0^0=0_2$. The simulations consider all combinations of $\phi,\varphi\in\{-0.4,0,0.4\}$ and $\psi\in\{0,0.9\}$. For $\varphi=-\phi\neq0$, the zero initial values imply $w_t=\varepsilon_t$ for all $t$, so these two designs coincide with the white noise design $\phi=\varphi=0$. Because common random numbers are used across designs, their results are identical to those of the white noise design, and they are not reported. We therefore report $7$ distinct serial correlation designs, $(\phi,\varphi)\in\{(0,0),(0.4,0),(-0.4,0),(0,0.4),(0,-0.4),(0.4,0.4),(-0.4,-0.4)\}$, each combined with $\psi\in\{0,0.9\}$. The parameters $\phi$ and $\varphi$ govern the serial correlation properties of $w_t$, whereas $\psi$ governs the degree of endogeneity of the integrated regressors. For this data generating process, $\rho^2=2\psi^2/(1+2\psi^2)$.
 
-Empirical null rejection frequencies are calculated for $b=0.02,0.04,\dotsc,1$. Finite sample power is calculated for $b\in\{0.02,0.1,0.5,1\}$ and $\alpha=1,0.995,\dotsc,0.8$, corresponding to $c=0,2.5,\dotsc,100$ via $\alpha=1-c/T$. Both exercises use the Bartlett and quadratic spectral kernels. Empirical null rejection frequencies and finite sample power are calculated using simulated conventional asymptotic critical values for the original PO statistics and simulated fixed-$b$ asymptotic critical values for the modified PO statistics. The former do not depend on the kernel or bandwidth fraction, whereas the latter do. Size-adjusted finite sample power is calculated using the empirical critical values obtained from the corresponding null simulations for each data generating process and statistic configuration.
+Empirical null rejection frequencies are calculated for $b=0.02,0.04,\dotsc,1$. Finite sample power is calculated for $b\in\{0.02,0.1,0.5,1\}$ and $c=0,2.5,\dotsc,100$. Via $\alpha=1-c/T$, this corresponds to $\alpha=1,0.995,\dotsc,0.8$ for $T=500$ and to $\alpha=1,0.9875,\dotsc,0.5$ for $T=200$. Both exercises use the Bartlett and quadratic spectral kernels. Empirical null rejection frequencies and finite sample power are calculated using simulated conventional asymptotic critical values for the original PO statistics and simulated fixed-$b$ asymptotic critical values for the modified PO statistics. The former do not depend on the kernel or bandwidth fraction, whereas the latter do. Size-adjusted finite sample power is calculated using the empirical critical values obtained from the corresponding null simulations for each data generating process and statistic configuration.
+
+\subsection{Comparison with Data-Dependent Bandwidths and the ADF $t$-Test}\label{sec:comparison}
+
+We compare the $t$-type tests based on $Z_t$ (labelled PO) and $Z_t^m$ (labelled Fb), both with the Bartlett kernel and $b=0.02$, with three tests that select their tuning parameter from the data. PO-NW and PO-AND are based on $Z_t$ with the Bartlett kernel and the bandwidths of Newey and West (1994) and Andrews (1991), respectively. ADF is the residual-based augmented Dickey--Fuller $t$-test with the lag length selected by the modified AIC of Ng and Perron (2001). The data generating process is the one of Section~\ref{sec:finite} with $\varphi=0$, $\phi\in\{0,0.4\}$ and $\psi\in\{0,0.9\}$, and the same random numbers are used.
+
+\paragraph{Bandwidths.} Let $\hat e_t$, $t=2,\dotsc,T$, denote the residuals of the regression of $\hat u_t$ on $\hat u_{t-1}$, which enter the long-run variance estimator of $Z_t$, let $N=T-1$, and let $\hat\gamma_j$ denote their uncentered sample autocovariances. The bandwidth of PO-NW is
+\begin{equation*}
+M_{\mathrm{NW}}=1.1447\left[\left(\frac{\hat s_1}{\hat s_0}\right)^2N\right]^{1/3},\qquad
+\hat s_1=2\sum_{j=1}^{m}j\hat\gamma_j,\qquad
+\hat s_0=\hat\gamma_0+2\sum_{j=1}^{m}\hat\gamma_j,\qquad
+m=\lfloor4(N/100)^{2/9}\rfloor,
+\end{equation*}
+and the bandwidth of PO-AND is
+\begin{equation*}
+M_{\mathrm{AND}}=1.1447\left[\frac{4\hat r^2}{(1-\hat r)^2(1+\hat r)^2}N\right]^{1/3},
+\end{equation*}
+where $\hat r$ is the OLS estimator of the first-order autoregressive coefficient of $\hat e_t$. The autocovariance at lag $j<M$ receives the weight $1-j/M$. The bandwidths are neither rounded to integers nor bounded from above, and we do not use prewhitening.
+
+\paragraph{Lag length.} The ADF statistic is the OLS $t$-statistic of $a$ in the regression
+\begin{equation*}
+\Delta\hat u_t=a\hat u_{t-1}+\sum_{j=1}^{k}d_j\Delta\hat u_{t-j}+\text{error}_{t},
+\end{equation*}
+which contains no deterministic components, since they are removed by the cointegrating regression. The lag length $k\in\{0,\dotsc,k_{\max}\}$ with $k_{\max}=\lfloor12(T/100)^{1/4}\rfloor$, i.e., $17$ for $T=500$ and $14$ for $T=200$, minimizes
+\begin{equation*}
+\log(\hat\sigma_k^2)+\frac{2(\hat\tau_k+k)}{T-1-k_{\max}},\qquad
+\hat\tau_k=\frac{\hat a_k^2}{\hat\sigma_k^2}\sum_{t=k_{\max}+2}^{T}\hat u_{t-1}^2,
+\end{equation*}
+where $\hat\sigma_k^2$ is the average squared residual and all regressions are based on the same observations $t=k_{\max}+2,\dotsc,T$. The test statistic is calculated from the regression with the selected lag length, using all $T-1-k$ available observations.
+
+\paragraph{Critical values.} Empirical null rejection frequencies are calculated using the simulated conventional asymptotic critical values for PO, PO-NW, PO-AND and ADF, since the ADF statistic and $Z_t$ have the same limiting null distribution (Phillips and Ouliaris, 1990, Theorem~4.2), and using the simulated fixed-$b$ critical values for Fb. Power is size-adjusted for all five tests.
 
 \subsection{Presentation of Results}
 
-All figures report rejection frequencies at the 5\% nominal significance level. PO and Fb denote the original and modified PO statistics, respectively. The four panels of each empirical null rejection figure share a vertical scale adapted to the maximum rejection frequency for the respective data generating process, with a minimum upper bound of 0.1. Consequently, vertical scales may differ across figures. Power figures use the interval $[0,1]$. The horizontal reference line indicates the nominal significance level.
+All figures report rejection frequencies at the 5\% nominal significance level. PO and Fb denote the original and modified PO statistics, respectively, and PO-NW, PO-AND and ADF are defined in Section~\ref{sec:comparison}. The four panels of each empirical null rejection figure share a vertical scale adapted to the maximum rejection frequency for the respective data generating process, with a minimum upper bound of 0.1. Consequently, vertical scales may differ across figures. Power figures use the interval $[0,1]$. The horizontal reference line indicates the nominal significance level.
 
-The numerical tables report rejection frequencies at nominal significance levels of 1\%, 2.5\%, 5\% and 10\%. We report selected grid points: $b\in\{0.02,0.1,0.5,1\}$ for empirical null rejection frequencies, and $c\in\{0,10,25,50,100\}$ and $b\in\{0.02,0.1,0.5,1\}$ for power. For finite sample power, the selected alternatives are reported as $\alpha=1-c/T$. The tables compare the original and modified PO statistics for the finite sample simulations and the DF and modified PO statistics for the local asymptotic power simulations. Dashes indicate inapplicable configurations. The complete numerical grids are provided in the accompanying CSV files.
+The numerical tables report rejection frequencies at nominal significance levels of 1\%, 2.5\%, 5\% and 10\%. We report selected grid points: $b\in\{0.02,0.1,0.5,1\}$ for empirical null rejection frequencies, and $c\in\{0,10,25,50,100\}$ and $b\in\{0.02,0.1,0.5,1\}$ for power. For finite sample power, the selected alternatives are reported as $\alpha=1-c/T$. The tables compare the original and modified PO statistics for the finite sample simulations and the DF and modified PO statistics for the local asymptotic power simulations. Dashes indicate inapplicable configurations. For the comparison in Section~\ref{sec:comparison}, the tables report the null rejection frequencies of all designs and size-adjusted power for $c\in\{0,10,25,50,100\}$. The complete numerical grids are provided in the accompanying CSV files.
 
 For a nominal significance level $p$, simulated critical values are obtained as the $\lfloor Rp\rfloor$-th order statistic of the corresponding $R$ simulated null statistics. Rejection occurs when the test statistic is strictly smaller than the critical value. Thus, when rejection frequencies are evaluated on the same $R=5,000$ null replications used for calibration and there are no ties at the critical value, the rejection frequency is $(\lfloor Rp\rfloor-1)/R$. This explains the values 0.0098, 0.0248, 0.0498 and 0.0998 in the local asymptotic power tables at $c=0$ and $\rho^2=0$ and in the size-adjusted finite sample power tables at $\alpha=1$.
 
 The local asymptotic power rows with $c=0$ and $\rho^2>0$ are explained by the use of common random numbers. For $c=0$, the endogenous component of the errors enters the dependent variable only through a linear combination of the integrated regressors, which is removed exactly by the cointegrating regression. The residuals, and hence the test statistics, therefore coincide with those for $\rho^2=0$ up to floating-point rounding. Since the critical values are order statistics of these same null statistics, the rounding determines whether the observation at the critical value is rejected. Each rejection frequency in these rows is consequently either $(\lfloor Rp\rfloor-1)/R$ or $\lfloor Rp\rfloor/R$, that is, 0.0098 or 0.0100, 0.0248 or 0.0250, 0.0498 or 0.0500, and 0.0998 or 0.1000. These rows contain no information beyond the null rows with $\rho^2=0$.
+
+\begin{thebibliography}{9}
+\bibitem{An91} Andrews, D.W.K. (1991). Heteroskedasticity and Autocorrelation Consistent Covariance Matrix Estimation. \emph{Econometrica} \textbf{59}, 817--858.
+\bibitem{NeWe94} Newey, W.K. and K.D. West (1994). Automatic Lag Selection in Covariance Matrix Estimation. \emph{Review of Economic Studies} \textbf{61}, 631--653.
+\bibitem{NgPe01} Ng, S. and P. Perron (2001). Lag Length Selection and the Construction of Unit Root Tests with Good Size and Power. \emph{Econometrica} \textbf{69}, 1519--1554.
+\bibitem{PhOu90} Phillips, P.C.B. and S. Ouliaris (1990). Asymptotic Properties of Residual Based Tests for Cointegration. \emph{Econometrica} \textbf{58}, 165--193.
+\end{thebibliography}
 \clearpage
 \IfFileExists{\tabledir/contents.tex}{\input{\tabledir/contents.tex}}{\PackageError{simulation_supplement}{Generated results missing}{Run code/scripts/09_simulation_supplement.R from the repository root first.}}
 \end{document}

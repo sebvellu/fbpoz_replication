@@ -7,6 +7,7 @@ source("code/R/simulation_results.R")
 source("code/R/critical_values.R")
 source("code/R/rejection_frequencies.R")
 source("code/R/simulation_figures.R")
+source("code/R/comparison_output.R")
 
 
 # -----------------------------------------------------------------------------
@@ -150,5 +151,52 @@ stopifnot(
 )
 
 cat("\nFSP figures generated successfully.\n")
+
+
+# -----------------------------------------------------------------------------
+# 7. Load aggregated CMP results
+# -----------------------------------------------------------------------------
+
+meta_cmp <- load_simulation_metadata(
+    "output/rds/cmp",
+    complete = FALSE
+)
+
+cv_cmp <- load_critical_values(
+    meta = meta_cmp
+)
+
+rf_cmp <- load_rejection_frequencies(
+    meta = meta_cmp,
+    cv = list(
+        asymptotic = cv_cv,
+        size_adjusted = cv_cmp
+    )
+)
+
+
+# -----------------------------------------------------------------------------
+# 8. Generate the CMP figure
+# -----------------------------------------------------------------------------
+
+# Intercept and linear trend, no endogeneity. The remaining
+# designs are part of the simulation supplement.
+
+file <- file.path(
+    "output/figures",
+    paste0(comparison_stem(500L, psi = 0, dnum = 2L), ".pdf")
+)
+
+plot_comparison_figure(
+    freq = rf_cmp,
+    file = file,
+    lgth = 500L,
+    psi = 0,
+    dnum = 2L
+)
+
+stopifnot(file.info(file)$size > 0)
+
+cat("Figure generated:", file, "\n")
 
 cat("\nAll simulation figures generated successfully.\n")

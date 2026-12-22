@@ -90,7 +90,7 @@ critical_value_columns <- function(meta) {
             cval = 0
         )
 
-    } else if (name == "fsp") {
+    } else if (name %in% c("fsp", "cmp")) {
 
         indx <- select_simulation_columns(
             meta = meta,
@@ -332,7 +332,7 @@ critical_value_filename <- function(
     stopifnot(
         is.character(name),
         length(name) == 1L,
-        name %in% c("cv", "lap", "fsp"),
+        name %in% c("cv", "lap", "fsp", "cmp"),
         is.character(output_dir),
         length(output_dir) == 1L,
         !is.na(output_dir),

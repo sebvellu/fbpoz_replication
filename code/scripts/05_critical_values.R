@@ -1,5 +1,5 @@
 # Calculate critical values from the completed
-# CV, LAP and FSP simulations.
+# CV, LAP, FSP and CMP simulations.
 #
 # Run from the repository root.
 
@@ -13,13 +13,22 @@ source("code/R/critical_values.R")
 # 1. Settings
 # -----------------------------------------------------------------------------
 
+# Simulation directories in output/rds. The results for
+# sample size 200 are stored in a separate directory.
+
 name <- c(
     "cv",
     "lap",
-    "fsp"
+    "fsp",
+    "cmp",
+    "fsp_T200",
+    "cmp_T200"
 )
 
-output_dir <- "output/rds/critical_values"
+result_dir <- c(
+    rep("output/rds/critical_values", 4L),
+    rep("output/rds/critical_values/T200", 2L)
+)
 
 max_mb <- 800
 
@@ -30,17 +39,19 @@ t0 <- proc.time()[["elapsed"]]
 # 2. Calculate and store critical values
 # -----------------------------------------------------------------------------
 
-for (simu in name) {
+for (j in seq_along(name)) {
+
+    output_dir <- result_dir[j]
 
     meta <- load_simulation_metadata(
         output_dir = file.path(
             "output/rds",
-            simu
+            name[j]
         )
     )
 
     file <- critical_value_filename(
-        name = simu,
+        name = meta$config$simulation$name,
         output_dir = output_dir
     )
 
@@ -55,7 +66,7 @@ for (simu in name) {
 
         cat(
             "\nExisting critical values validated:",
-            toupper(simu),
+            toupper(name[j]),
             "\n"
         )
 
