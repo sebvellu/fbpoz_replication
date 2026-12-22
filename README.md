@@ -105,6 +105,7 @@ If the aggregated critical values (`output/rds/critical_values/`), rejection fre
 source("code/scripts/07_tables.R")
 source("code/scripts/08_figures.R")
 source("code/scripts/09_simulation_supplement.R")
+source("code/scripts/10_paper_table.R")
 ```
 
 The LaTeX documents can subsequently be compiled as described above.

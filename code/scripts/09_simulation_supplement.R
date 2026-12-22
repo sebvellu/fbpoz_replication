@@ -155,4 +155,4 @@ writeLines(c(body, "\\section{Numerical results}", tables), file.path(tabdir, "c
 manifest <- do.call(rbind, manifest)
 stopifnot(!anyDuplicated(manifest$id))
 write.csv(manifest, file.path(tabdir, "manifest.csv"), row.names = FALSE)
-cat(sprintf("Simulation supplement generated: %d figures and %d table fragments.\n", length(unique(manifest$figure)), length(unique(manifest$table))))
+cat(sprintf("Simulation supplement generated: %d figures and %d table fragments.\n", length(unique(manifest$figure)), length(unique(manifest$table)) + length(null)))
