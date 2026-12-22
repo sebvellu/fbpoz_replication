@@ -23,7 +23,7 @@ Sebastian Veldhuis and Martin Wagner
 
 ## Dependencies
 
-The replication code is written in R. Package dependencies are specified in the `DESCRIPTION` file.
+The replication code is written in R. The required packages `helperkit`, `lrvar` and `texutils` are specified in the `DESCRIPTION` file. They are not on CRAN and are installed from GitHub (`sebvellu/helperkit`, `sebvellu/lrvar` and `sebvellu/texutils`).
 
 The dependencies can be installed from the repository root using the R package `pak`:
 
@@ -99,7 +99,7 @@ cd ../..
 
 ### Replication using aggregated simulation results
 
-If the aggregated critical values, rejection frequencies, and corresponding simulation metadata are available, the tables, figures, and simulation supplement can be regenerated without repeating the simulations or accessing the raw simulation blocks:
+If the aggregated critical values (`output/rds/critical_values/`), rejection frequencies (`output/rds/rejection_frequencies/`), and corresponding simulation metadata (the `metadata.rds` file in the directory of each simulation) are available, the tables, figures, and simulation supplement can be regenerated without repeating the simulations or accessing the raw simulation blocks:
 
 ```r
 source("code/scripts/07_tables.R")
@@ -111,7 +111,15 @@ The LaTeX documents can subsequently be compiled as described above.
 
 ### Computational requirements
 
-The complete simulation output requires approximately 13 GB of disk space. Execution times depend on the hardware and software environment.
+The complete simulation output requires approximately 13 GB of disk space. Execution times depend on the hardware and software environment. The following approximate times are extrapolated from runs with fewer replications (R 4.3 on Linux, one process per script):
+
+| Script | Approximate time |
+|---|---|
+| `01_cv.R` | 25 minutes |
+| `02_lap.R` | 15 minutes |
+| `03_04_enr_fsp.R` | 35 minutes |
+| `03_04_enr_fsp_T200.R` | 25 minutes |
+| `03_04_cmp.R` | 45 minutes |
 
 The simulation implementation does not require parallel computing.
 
@@ -120,6 +128,20 @@ The simulation implementation does not require parallel computing.
 Numerical simulation output (`.rds` files), generated PDF figures, and generated supplementary output are excluded from version control and can be reproduced using the scripts described above.
 
 The generated critical value table fragments are included in the repository.
+
+### Tables and figures of the paper
+
+| Paper | File | Script |
+|---|---|---|
+| Table 1 | `output/tables/cv_fixb_5pct.tex` | `10_paper_table.R` |
+| Figure 1 | `output/figures/lap_by_n_rho0_d2.pdf` | `08_figures.R` |
+| Figure 2 | `output/figures/lap_by_rho_n2_d2.pdf` | `08_figures.R` |
+| Figure 3 | `output/figures/enr_T500_ar0_ma0_n2_d2.pdf` | `08_figures.R` |
+| Figure 4 | `output/figures/enr_by_arma_T500_zt_ba_n2_d2.pdf` | `08_figures.R` |
+| Figure 5 | `output/figures/fsp_T500_ar0_ma0_n2_d2.pdf` | `08_figures.R` |
+| Figure 6 | `output/figures/fsp_T500_ar04_ma0_n2_d2.pdf` | `08_figures.R` |
+| Figure 7 | `output/figures/fsp_by_test_T500_ar0_ma0_b002_n2_d2.pdf` | `08_figures.R` |
+| Figure 8 | `output/figures/fsp_by_method_T500_ma0_psi0_n2_d2.pdf` | `08_figures.R` |
 
 ### Critical value tables
 
