@@ -289,7 +289,7 @@ validate_config <- function(conf) {
     stopifnot(
         is.character(simu$name),
         length(simu$name) == 1L,
-        simu$name %in% c("cv", "lap", "enr", "fsp"),
+        simu$name %in% c("cv", "lap", "enr", "fsp", "cmp"),
         is_integer_scalar(simu$size, 1L),
         is_integer_scalar(simu$lgth, 3L),
         is_integer_scalar(simu$seed, 0L),
@@ -358,7 +358,7 @@ validate_config <- function(conf) {
 
     # Finite sample simulation designs.
 
-    if (simu$name %in% c("enr", "fsp")) {
+    if (simu$name %in% c("enr", "fsp", "cmp")) {
 
         stopifnot(
             all(dsgn$xnum >= 1L),
@@ -370,6 +370,19 @@ validate_config <- function(conf) {
             length(dsgn$macv) == 1L,
             is.finite(dsgn$macv),
             dsgn$macv != -1
+        )
+    }
+
+    # The comparison considers one fixed bandwidth.
+
+    if (simu$name == "cmp") {
+
+        stopifnot(
+            length(dsgn$krnl) == 1L,
+            length(dsgn$bfrc) == 1L,
+            dsgn$type == "both",
+            !dsgn$df,
+            identical(dsgn$adf, "aic")
         )
     }
 
@@ -511,6 +524,21 @@ simulation_stat_grid <- function(conf) {
     validate_config(conf)
 
     dsgn <- conf$design
+
+    # Statistics of the comparison simulation, ordered
+    # according to comparison_statistics().
+
+    if (conf$simulation$name == "cmp") {
+
+        return(data.frame(
+            statistic = 1:5,
+            type = c("original", "modified", "nw", "and", "adf"),
+            stat = c("zts", "ztsm", "zts", "zts", "adf"),
+            krnl = c(rep(dsgn$krnl, 4L), NA_character_),
+            bfrc = c(rep(dsgn$bfrc, 2L), rep(NA_real_, 3L)),
+            stringsAsFactors = FALSE
+        ))
+    }
 
     grid <- list()
 

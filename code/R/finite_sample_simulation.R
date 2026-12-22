@@ -1,7 +1,9 @@
 # Finite sample simulation engine.
 #
 # Supports empirical null rejection (ENR) and finite
-# sample power (FSP) simulations, separately or jointly.
+# sample power (FSP) simulations, separately or jointly,
+# and the comparison (CMP) simulation, which considers the
+# null hypothesis and local alternatives simultaneously.
 #
 # Common random numbers are used across parameter
 # configurations within each Monte Carlo replication.
@@ -23,7 +25,7 @@ prepare_finite_sample <- function(conf) {
     dsgn <- conf$design
 
     stopifnot(
-        simu$name %in% c("enr", "fsp"),
+        simu$name %in% c("enr", "fsp", "cmp"),
         length(dsgn$xnum) == 1L
     )
 
@@ -140,6 +142,9 @@ prepare_finite_sample <- function(conf) {
         type = dsgn$type,
 
         df = dsgn$df,
+
+        # Maximum lag length of the ADF regression.
+        kmax = if (simu$name == "cmp") adf_max_lag(simu$lgth),
 
         qrdv = qrdv,
 
@@ -315,7 +320,7 @@ prepare_finite_sample_joint <- function(
 
 # Arguments:
 #   prep: Prepared single or joint simulation design.
-#   mode: ENR, FSP or joint calculation.
+#   mode: ENR, FSP, CMP or joint calculation.
 #
 # Returns:
 #   Named list containing the requested statistic
@@ -323,7 +328,7 @@ prepare_finite_sample_joint <- function(
 
 finite_sample_replication <- function(
     prep,
-    mode = c("enr", "fsp", "both")
+    mode = c("enr", "fsp", "cmp", "both")
 ) {
 
     mode <- match.arg(mode)
@@ -482,6 +487,16 @@ finite_sample_replication <- function(
                             res_main[indx] <-
                                 stat[prep$indx]
 
+                        } else if (mode == "cmp") {
+
+                            res_main[indx] <-
+                                comparison_statistics(
+                                    rsds = rsds[, cidx],
+                                    wght = main$wght,
+                                    krnl = main$krnl,
+                                    kmax = main$kmax
+                                )
+
                         } else {
 
                             # Calculate only the
@@ -531,7 +546,7 @@ finite_sample_block <- function(
     meta,
     block,
     prep,
-    mode = c("enr", "fsp", "both")
+    mode = c("enr", "fsp", "cmp", "both")
 ) {
 
     mode <- match.arg(mode)
@@ -698,7 +713,7 @@ finite_sample_simulation <- function(
     mode <- conf$simulation$name
 
     stopifnot(
-        mode %in% c("enr", "fsp"),
+        mode %in% c("enr", "fsp", "cmp"),
         is.logical(verbose),
         length(verbose) == 1L,
         !is.na(verbose)

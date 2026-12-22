@@ -41,7 +41,7 @@ rejection_calibrations <- function(meta) {
 
         return("asymptotic")
 
-    } else if (name == "fsp") {
+    } else if (name %in% c("fsp", "cmp")) {
 
         return(c(
             "asymptotic",
@@ -159,10 +159,14 @@ match_critical_values <- function(
         # The modified statistics are calibrated using
         # the corresponding fixed-b critical values.
         #
+        # The statistics with data-dependent bandwidths and
+        # the ADF t-statistic have the same conventional
+        # limiting distribution as the original Z_t statistic.
+        #
         # DF statistics, if present, remain unchanged.
 
         indx <- which(
-            grid$type == "original"
+            grid$type %in% c("original", "nw", "and", "adf")
         )
 
         if (length(indx) > 0L) {
@@ -170,9 +174,11 @@ match_critical_values <- function(
             stopifnot(
                 all(
                     grid$stat[indx] %in%
-                        c("zcf", "zts")
+                        c("zcf", "zts", "adf")
                 )
             )
+
+            grid$stat[grid$stat == "adf"] <- "zts"
 
             grid$type[indx] <- "df"
 
@@ -626,7 +632,7 @@ rejection_frequency_filename <- function(
     stopifnot(
         is.character(name),
         length(name) == 1L,
-        name %in% c("lap", "enr", "fsp"),
+        name %in% c("lap", "enr", "fsp", "cmp"),
         is.character(output_dir),
         length(output_dir) == 1L,
         !is.na(output_dir),
