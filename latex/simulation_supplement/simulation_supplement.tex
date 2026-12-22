@@ -47,9 +47,9 @@ m=\lfloor4(N/100)^{2/9}\rfloor,
 \end{equation*}
 and the bandwidth of PO-AND is
 \begin{equation*}
-M_{\mathrm{AND}}=1.1447\left[\frac{4\hat r^2}{(1-\hat r)^2(1+\hat r)^2}N\right]^{1/3},
+M_{\mathrm{AND}}=1.1447\left[\frac{4\hat\varrho_e^2}{(1-\hat\varrho_e)^2(1+\hat\varrho_e)^2}N\right]^{1/3},
 \end{equation*}
-where $\hat r$ is the OLS estimator of the first-order autoregressive coefficient of $\hat e_t$. The autocovariance at lag $j<M$ receives the weight $1-j/M$. The bandwidths are neither rounded to integers nor bounded from above, and we do not use prewhitening.
+where $\hat\varrho_e$ is the OLS estimator of the first-order autoregressive coefficient of $\hat e_t$. The autocovariance at lag $j<M$ receives the weight $1-j/M$. The bandwidths are neither rounded to integers nor bounded from above, and we do not use prewhitening.
 
 \paragraph{Lag length.} The ADF statistic is the OLS $t$-statistic of $a$ in the regression
 \begin{equation*}
