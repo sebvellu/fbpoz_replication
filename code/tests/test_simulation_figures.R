@@ -845,4 +845,41 @@ unlink(
 
 cat("\nAll FSP figure tests passed.\n")
 
+
+# -----------------------------------------------------------------------------
+# 18. Verify figure filenames
+# -----------------------------------------------------------------------------
+
+names_d <- function(dnum, lgth) {
+
+    basename(c(
+        vapply(c("kernels", "arma"), enr_figure_filename, character(1L), dnum = dnum, lgth = lgth),
+        vapply(c("xnum", "rho2"), lap_figure_filename, character(1L), dnum = dnum),
+        vapply(figures, fsp_figure_filename, character(1L), dnum = dnum, lgth = lgth)
+    ))
+}
+
+stopifnot(
+    identical(
+        names_d(2L, 500L),
+        c(
+            "enr_T500_ar0_ma0_n2_d2.pdf",
+            "enr_by_arma_T500_zt_ba_n2_d2.pdf",
+            "lap_by_n_rho0_d2.pdf",
+            "lap_by_rho_n2_d2.pdf",
+            "fsp_T500_ar0_ma0_n2_d2.pdf",
+            "fsp_T500_ar04_ma0_n2_d2.pdf",
+            "fsp_by_test_T500_ar0_ma0_b002_n2_d2.pdf",
+            "fsp_by_test_T500_ar04_ma0_b002_n2_d2.pdf"
+        )
+    ),
+    !anyDuplicated(c(names_d(1L, 500L), names_d(2L, 500L))),
+    !any(names_d(2L, 200L)[-(3:4)] %in% names_d(2L, 500L)),
+    identical(filename_token(-0.4), "neg04"),
+    identical(filename_token(0), "0"),
+    identical(filename_token(1.62 / 2.62), "0618")
+)
+
+cat("\nFigure filename tests passed.\n")
+
 cat("\nAll simulation figure tests passed.\n")

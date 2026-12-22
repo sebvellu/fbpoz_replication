@@ -30,6 +30,26 @@ supplementary_groups <- function(freq, kind) {
     groups[do.call(order, groups), , drop = FALSE]
 }
 
+# Filename stem of a supplementary figure and its table fragment. The kinds
+# "fsp" and "adjusted" are finite sample power based on asymptotic (asy) and
+# size-adjusted (adj) critical values.
+supplementary_prefix <- function(kind, lgth) {
+    switch(kind, lap = "lap", enr = paste0("enr_T", lgth),
+        fsp = paste0("fsp_asy_T", lgth), adjusted = paste0("fsp_adj_T", lgth),
+        stop("Unknown kind."))
+}
+
+supplementary_stem <- function(kind, group, lgth) {
+    stopifnot(nrow(group) == 1L)
+    pars <- if (kind == "lap") {
+        c(n = group$xnum, rho = group$rho2, d = group$dnum)
+    } else {
+        c(ar = group$arcf, ma = group$macf, psi = group$psi, n = group$xnum, d = group$dnum)
+    }
+    tokens <- vapply(pars, filename_token, character(1L))
+    paste(c(supplementary_prefix(kind, lgth), paste0(names(pars), tokens)), collapse = "_")
+}
+
 supplementary_subset <- function(freq, group) {
     keep <- rep(TRUE, nrow(freq))
     for (v in names(group)) keep <- keep & freq[[v]] %in% group[[v]]
