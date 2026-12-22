@@ -5,8 +5,8 @@
 \title{Supplementary Simulation Results for\\ A Fixed-$b$ Perspective on the Phillips--Ouliaris Non-Cointegration $Z$-Tests}
 \author{Sebastian Veldhuis \and Martin Wagner}
 \date{}
-\newcommand{\figdir}{../../output/figures/supplementary}
-\newcommand{\tabledir}{../../output/tables/supplementary}
+\newcommand{\figdir}{../../output/figures/simulation_supplement}
+\newcommand{\tabledir}{../../output/tables/simulation_supplement}
 \setlength{\tabcolsep}{4pt}
 \begin{document}
 \maketitle
@@ -14,7 +14,7 @@
 \clearpage
 \section{Simulation Design and Presentation of Results}
 
-This supplement reports additional results from the simulations described in the paper. Critical value tables are provided in the separate critical value document. All simulation exercises consider both deterministic specifications: an intercept ($q=1$) and an intercept and a linear time trend ($q=2$).
+This supplement reports additional results from the simulations described in the paper. Critical value tables are provided in the separate critical value supplement. All simulation exercises consider both deterministic specifications: an intercept ($q=1$) and an intercept and a linear time trend ($q=2$).
 
 \subsection{Local Asymptotic Power}
 
@@ -24,7 +24,7 @@ Power is calculated for the modified PO statistics and for the residual-based Di
 
 \subsection{Finite Sample Simulations}\label{sec:finite}
 
-The finite sample simulations are based on 5,000 replications with $n=2$ integrated regressors and sample size $T=500$. As in Section 3 of the paper, the stationary processes are generated according to
+The finite sample simulations are based on 5,000 replications with $n=2$ integrated regressors and sample size $T=500$. As in Section~6 of the paper, the stationary processes are generated according to
 \begin{align*}
 w_t &= \phi w_{t-1}+\varepsilon_t+\varphi\varepsilon_{t-1},\\
 \varepsilon_t &= e_{t,1}+\psi(e_{t,2}+e_{t,3}),\\
@@ -44,5 +44,5 @@ For a nominal significance level $p$, simulated critical values are obtained as 
 
 The local asymptotic power rows with $c=0$ and $\rho^2>0$ are explained by the use of common random numbers. For $c=0$, the endogenous component of the errors enters the dependent variable only through a linear combination of the integrated regressors, which is removed exactly by the cointegrating regression. The residuals, and hence the test statistics, therefore coincide with those for $\rho^2=0$ up to floating-point rounding. Since the critical values are order statistics of these same null statistics, the rounding determines whether the observation at the critical value is rejected. Each rejection frequency in these rows is consequently either $(\lfloor Rp\rfloor-1)/R$ or $\lfloor Rp\rfloor/R$, that is, 0.0098 or 0.0100, 0.0248 or 0.0250, 0.0498 or 0.0500, and 0.0998 or 0.1000. These rows contain no information beyond the null rows with $\rho^2=0$.
 \clearpage
-\IfFileExists{\tabledir/contents.tex}{\input{\tabledir/contents.tex}}{\PackageError{supplementary_material}{Generated results missing}{Run code/scripts/09_supplementary_material.R from the repository root first.}}
+\IfFileExists{\tabledir/contents.tex}{\input{\tabledir/contents.tex}}{\PackageError{simulation_supplement}{Generated results missing}{Run code/scripts/09_simulation_supplement.R from the repository root first.}}
 \end{document}

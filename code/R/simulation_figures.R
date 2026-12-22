@@ -5,7 +5,7 @@
 
 
 # -----------------------------------------------------------------------------
-# 0. Format the squared multiple correlation coefficient
+# 0. Format parameter values
 # -----------------------------------------------------------------------------
 
 format_rho2 <- function(rho2) {
@@ -13,6 +13,26 @@ format_rho2 <- function(rho2) {
     return(
         as.character(
             round(rho2, 3L)
+        )
+    )
+}
+
+
+# Format a parameter value for use in a filename: the decimal point is
+# dropped and negative values are marked by "neg", e.g., 0.4 is "04" and
+# -0.4 is "neg04".
+
+filename_token <- function(value) {
+
+    stopifnot(
+        length(value) == 1L,
+        is.finite(value)
+    )
+
+    return(
+        paste0(
+            if (value < 0) "neg" else "",
+            sub(".", "", as.character(round(abs(value), 3L)), fixed = TRUE)
         )
     )
 }
@@ -283,7 +303,8 @@ enr_panel_title <- function(
 enr_figure_filename <- function(
     figure = c("kernels", "arma"),
     output_dir = "output/figures",
-    dnum = 2L
+    dnum = 2L,
+    lgth = 500L
 ) {
 
     stopifnot(length(dnum) == 1L, dnum %in% c(1L, 2L))
@@ -292,18 +313,12 @@ enr_figure_filename <- function(
 
     name <- switch(
         figure,
-        kernels = paste0(
-            "enr_slct_500_nrml_r_",
-            "4x4_col_a100_m100_x2_d2.pdf"
-        ),
-        arma = paste0(
-            "enr_slct_500_auto_r_",
-            "4x4_row_ztsm_ba_mix_x2_d2.pdf"
-        )
+        kernels = paste0("enr_T", lgth, "_ar0_ma0_n2"),
+        arma = paste0("enr_by_arma_T", lgth, "_zt_ba_n2")
     )
 
     return(
-        file.path(output_dir, sub("_d2\\.pdf$", paste0("_d", dnum, ".pdf"), name))
+        file.path(output_dir, paste0(name, "_d", dnum, ".pdf"))
     )
 }
 
@@ -718,12 +733,12 @@ lap_figure_filename <- function(
 
     name <- switch(
         figure,
-        xnum = "lap_slct_bx_4x4_col_r0_d2.pdf",
-        rho2 = "lap_slct_br_4x4_col_x2_d2.pdf"
+        xnum = "lap_by_n_rho0",
+        rho2 = "lap_by_rho_n2"
     )
 
     return(
-        file.path(output_dir, sub("_d2\\.pdf$", paste0("_d", dnum, ".pdf"), name))
+        file.path(output_dir, paste0(name, "_d", dnum, ".pdf"))
     )
 }
 
@@ -1149,7 +1164,8 @@ fsp_legend_labels <- function(objt) {
 fsp_figure_filename <- function(
     figure = c("bandwidth", "bandwidth_ar", "comparison", "comparison_ar"),
     output_dir = "output/figures",
-    dnum = 2L
+    dnum = 2L,
+    lgth = 500L
 ) {
 
     stopifnot(length(dnum) == 1L, dnum %in% c(1L, 2L))
@@ -1158,26 +1174,14 @@ fsp_figure_filename <- function(
 
     name <- switch(
         figure,
-        bandwidth = paste0(
-            "fsp_slct_500_nrml_br_",
-            "4x4_col_a100_m100_x2_d2.pdf"
-        ),
-        bandwidth_ar = paste0(
-            "fsp_slct_500_nrml_br_",
-            "4x4_col_a140_m100_x2_d2.pdf"
-        ),
-        comparison = paste0(
-            "fsp_slct_500_nrml_T_",
-            "4x4_col_a100_m100_r0_d2.pdf"
-        ),
-        comparison_ar = paste0(
-            "fsp_slct_500_nrml_T_",
-            "4x4_col_a140_m100_r0_d2.pdf"
-        )
+        bandwidth = paste0("fsp_T", lgth, "_ar0_ma0_n2"),
+        bandwidth_ar = paste0("fsp_T", lgth, "_ar04_ma0_n2"),
+        comparison = paste0("fsp_by_test_T", lgth, "_ar0_ma0_b002_n2"),
+        comparison_ar = paste0("fsp_by_test_T", lgth, "_ar04_ma0_b002_n2")
     )
 
     return(
-        file.path(output_dir, sub("_d2\\.pdf$", paste0("_d", dnum, ".pdf"), name))
+        file.path(output_dir, paste0(name, "_d", dnum, ".pdf"))
     )
 }
 

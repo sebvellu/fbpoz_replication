@@ -1,4 +1,5 @@
-# Generate the supplementary figures, table fragments, CSV files and manifest.
+# Generate the figures, table fragments, CSV files and manifest
+# of the simulation supplement.
 #
 # Run from the repository root. Only the aggregated results are required.
 
@@ -73,8 +74,8 @@ rf_fsp <- load_rejection_frequencies(
 source("code/R/supplementary_figures.R")
 source("code/R/supplementary_tables.R")
 
-figdir <- "output/figures/supplementary"
-tabdir <- "output/tables/supplementary"
+figdir <- "output/figures/simulation_supplement"
+tabdir <- "output/tables/simulation_supplement"
 for (d in c(figdir, tabdir)) dir.create(d, recursive = TRUE, showWarnings = FALSE)
 # The designs with arcf = -macf != 0 reproduce the white noise design and
 # are excluded (see distinct_arma_designs()).
@@ -91,7 +92,7 @@ for (kind in names(sets)) {
     freq <- sets[[kind]]
     lgth <- metadata[[kind]]$config$simulation$lgth
     stopifnot(nrow(freq) == expected_rows[[kind]], length(unique(freq$calibration)) == 1L)
-    write.csv(freq, file.path(tabdir, paste0(kind, ".csv")), row.names = FALSE)
+    write.csv(freq, file.path(tabdir, paste0(supplementary_prefix(kind, lgth), ".csv")), row.names = FALSE)
     groups <- supplementary_groups(freq, kind)
     stopifnot(nrow(groups) == expected[[kind]])
     body <- c(body, paste0("\\section{", headings[[kind]], "}"))
@@ -108,7 +109,7 @@ for (kind in names(sets)) {
         }
         d <- supplementary_subset(freq, group)
         covered <- covered + nrow(d)
-        stem <- sprintf("%s_%02d", kind, i)
+        stem <- supplementary_stem(kind, group, lgth)
         det <- if (group$dnum == 1L) "intercept" else "intercept~+~linear trend"
         desc <- if (kind == "lap") sprintf("%s, $n=%d$, $\\rho^2=%s$", det, group$xnum, format_rho2(group$rho2)) else
             sprintf("%s, $\\psi=%g$, $\\phi=%g$, $\\varphi=%g$", det, group$psi, group$arcf, group$macf)
@@ -130,5 +131,6 @@ for (kind in names(sets)) {
 }
 writeLines(c(body, "\\section{Numerical results}", tables), file.path(tabdir, "contents.tex"))
 manifest <- do.call(rbind, manifest)
+stopifnot(!anyDuplicated(manifest$id))
 write.csv(manifest, file.path(tabdir, "manifest.csv"), row.names = FALSE)
-cat(sprintf("Supplementary material generated: %d figures and %d table fragments.\n", length(unique(manifest$figure)), length(unique(manifest$table))))
+cat(sprintf("Simulation supplement generated: %d figures and %d table fragments.\n", length(unique(manifest$figure)), length(unique(manifest$table))))
