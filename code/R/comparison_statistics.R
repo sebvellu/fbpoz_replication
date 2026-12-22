@@ -7,8 +7,7 @@
 #   modified  Z_t^m with the kernel and bandwidth fraction of the design.
 #   nw        Z_t with the Newey and West (1994) bandwidth (PO-NW).
 #   and       Z_t with the Andrews (1991) bandwidth (PO-AND).
-#   adf       Residual-based ADF t-test, lag length from the modified AIC
-#             of Ng and Perron (2001).
+#   adf       Residual-based ADF t-test, lag length from the AIC.
 
 
 # -----------------------------------------------------------------------------
@@ -71,7 +70,7 @@ data_dependent_zts <- function(comp, krnl = "ba", band = c("nw", "and")) {
 # 2. Residual-based ADF t-test
 # -----------------------------------------------------------------------------
 
-# Maximum lag length int(12 * (T / 100)^(1/4)) of Ng and Perron (2001).
+# Maximum lag length int(12 * (T / 100)^(1/4)), as in Ng and Perron (2001).
 
 adf_max_lag <- function(lgth) {
 
@@ -80,7 +79,7 @@ adf_max_lag <- function(lgth) {
 
 
 # Residual-based ADF t-statistic with the lag length minimizing the
-# modified AIC of Ng and Perron (2001).
+# Akaike information criterion (AIC).
 #
 # The regressions for k = 0, ..., kmax are
 #
@@ -89,8 +88,7 @@ adf_max_lag <- function(lgth) {
 # without deterministic components, since these have been removed by the
 # cointegrating regression. The criterion is
 #
-#   log(s2[k]) + 2 * (tau[k] + k) / N,
-#   tau[k] = a[k]^2 * sum(u[t - 1]^2) / s2[k],
+#   log(s2[k]) + 2 * k / N,
 #
 # where s2[k] is the residual sum of squares divided by N, and all
 # regressions use the same N = T - 1 - kmax observations. The t-statistic
@@ -145,21 +143,9 @@ adf_statistic <- function(rsds, kmax = adf_max_lag(length(rsds))) {
     svar <- (sum(effc[-indx]^2) + rev(cumsum(rev(c(effc[indx][-1L]^2, 0))))) /
         nobs
 
-    # Coefficients of the lagged level for k = 0, ..., kmax. The first row
-    # of the inverse of a leading block of an upper triangular matrix is
-    # the leading part of the first row of the inverse.
+    aics <- log(svar) + 2 * (indx - 1L) / nobs
 
-    rinv <- backsolve(
-        qr.R(qrd),
-        diag(kmax + 1L)
-    )[1L, ]
-
-    coef <- cumsum(rinv * effc[indx])
-
-    maic <- log(svar) +
-        2 * (coef^2 * sum(ulag^2) / svar + indx - 1L) / nobs
-
-    klag <- which.min(maic) - 1L
+    klag <- which.min(aics) - 1L
 
     # Re-estimate with all available observations.
 

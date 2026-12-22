@@ -25,7 +25,9 @@ cmp_config <- list(
         krnl = "ba",
         bfrc = 0.02,
         type = "both",
-        df = FALSE
+        df = FALSE,
+        # Lag length selection of the ADF regression.
+        adf = "aic"
     ),
 
     computation = list(

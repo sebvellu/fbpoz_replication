@@ -381,7 +381,8 @@ validate_config <- function(conf) {
             length(dsgn$krnl) == 1L,
             length(dsgn$bfrc) == 1L,
             dsgn$type == "both",
-            !dsgn$df
+            !dsgn$df,
+            identical(dsgn$adf, "aic")
         )
     }
 

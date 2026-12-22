@@ -36,7 +36,7 @@ Empirical null rejection frequencies are calculated for $b=0.02,0.04,\dotsc,1$. 
 
 \subsection{Comparison with Data-Dependent Bandwidths and the ADF $t$-Test}\label{sec:comparison}
 
-We compare the $t$-type tests based on $Z_t$ (labelled PO) and $Z_t^m$ (labelled Fb), both with the Bartlett kernel and $b=0.02$, with three tests that select their tuning parameter from the data. PO-NW and PO-AND are based on $Z_t$ with the Bartlett kernel and the bandwidths of Newey and West (1994) and Andrews (1991), respectively. ADF is the residual-based augmented Dickey--Fuller $t$-test with the lag length selected by the modified AIC of Ng and Perron (2001). The data generating process is the one of Section~\ref{sec:finite} with $\varphi=0$, $\phi\in\{0,0.4\}$ and $\psi\in\{0,0.9\}$, and the same random numbers are used.
+We compare the $t$-type tests based on $Z_t$ (labelled PO) and $Z_t^m$ (labelled Fb), both with the Bartlett kernel and $b=0.02$, with three tests that select their tuning parameter from the data. PO-NW and PO-AND are based on $Z_t$ with the Bartlett kernel and the bandwidths of Newey and West (1994) and Andrews (1991), respectively. ADF is the residual-based augmented Dickey--Fuller $t$-test with the lag length selected by the Akaike information criterion (AIC). The data generating process is the one of Section~\ref{sec:finite} with $\varphi=0$, $\phi\in\{0,0.4\}$ and $\psi\in\{0,0.9\}$, and the same random numbers are used.
 
 \paragraph{Bandwidths.} Let $\hat e_t$, $t=2,\dotsc,T$, denote the residuals of the regression of $\hat u_t$ on $\hat u_{t-1}$, which enter the long-run variance estimator of $Z_t$, let $N=T-1$, and let $\hat\gamma_j$ denote their uncentered sample autocovariances. The bandwidth of PO-NW is
 \begin{equation*}
@@ -55,10 +55,9 @@ where $\hat r$ is the OLS estimator of the first-order autoregressive coefficien
 \begin{equation*}
 \Delta\hat u_t=a\hat u_{t-1}+\sum_{j=1}^{k}d_j\Delta\hat u_{t-j}+\text{error}_{t},
 \end{equation*}
-which contains no deterministic components, since they are removed by the cointegrating regression. The lag length $k\in\{0,\dotsc,k_{\max}\}$ with $k_{\max}=\lfloor12(T/100)^{1/4}\rfloor$, i.e., $17$ for $T=500$ and $14$ for $T=200$, minimizes
+which contains no deterministic components, since they are removed by the cointegrating regression. The lag length $k\in\{0,\dotsc,k_{\max}\}$ with $k_{\max}=\lfloor12(T/100)^{1/4}\rfloor$, as in Ng and Perron (2001), i.e., $17$ for $T=500$ and $14$ for $T=200$, minimizes
 \begin{equation*}
-\log(\hat\sigma_k^2)+\frac{2(\hat\tau_k+k)}{T-1-k_{\max}},\qquad
-\hat\tau_k=\frac{\hat a_k^2}{\hat\sigma_k^2}\sum_{t=k_{\max}+2}^{T}\hat u_{t-1}^2,
+\log(\hat\sigma_k^2)+\frac{2k}{T-1-k_{\max}},
 \end{equation*}
 where $\hat\sigma_k^2$ is the average squared residual and all regressions are based on the same observations $t=k_{\max}+2,\dotsc,T$. The test statistic is calculated from the regression with the selected lag length, using all $T-1-k$ available observations.
 

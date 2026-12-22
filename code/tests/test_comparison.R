@@ -88,14 +88,13 @@ reference_adf <- function(u, kmax) {
         list(fit = lm((u[t] - u[t - 1L]) ~ X - 1), x = X[, 1L])
     }
 
-    maic <- vapply(0:kmax, function(k) {
+    aics <- vapply(0:kmax, function(k) {
         r <- regression(k, kmax + 2L)
         s <- mean(residuals(r$fit)^2)
-        tau <- coef(r$fit)[[1L]]^2 * sum(r$x^2) / s
-        log(s) + 2 * (tau + k) / length(r$x)
+        log(s) + 2 * k / length(r$x)
     }, 0)
 
-    k <- which.min(maic) - 1L
+    k <- which.min(aics) - 1L
 
     c(summary(regression(k, k + 2L)$fit)$coefficients[1L, 3L], k)
 }
